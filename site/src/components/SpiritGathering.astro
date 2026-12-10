@@ -1,0 +1,105 @@
+---
+// Original illustration for the "spirit" landing direction: a ring of people, hands raised, each sending a thread of
+// light into one shared orb. Generated geometry only (no external art). CSP-safe: SVG presentation attributes, no inline
+// style attributes, animation lives in spirit.css and stops under prefers-reduced-motion.
+const W = 1200;
+const H = 640;
+const orb = { x: 600, y: 215, r: 74 };
+const ring = { cx: 600, cy: 505, rx: 440, ry: 78 };
+const COUNT = 22;
+
+// Deterministic pseudo-random so every build renders the same picture.
+let seed = 20261210;
+const rnd = () => {
+  seed = (seed * 1664525 + 1013904223) % 4294967296;
+  return seed / 4294967296;
+};
+
+const figures = Array.from({ length: COUNT }, (_, i) => {
+  const a = (i / COUNT) * Math.PI * 2 + 0.13;
+  const depth = (Math.sin(a) + 1) / 2; // 0 = far side, 1 = near side
+  const s = 0.75 + depth * 0.85;
+  const x = ring.cx + Math.cos(a) * ring.rx;
+  const y = ring.cy + Math.sin(a) * ring.ry;
+  const lean = (orb.x - x) / 900; // arms tilt slightly toward the orb
+  const hand = { x: x + lean * 40 * s, y: y - 68 * s };
+  return { i, x, y, s, depth, lean, hand };
+}).sort((p, q) => p.y - q.y);
+
+const stars = Array.from({ length: 70 }, (_, i) => ({
+  i,
+  x: rnd() * W,
+  y: rnd() * 380,
+  r: 0.6 + rnd() * 1.4,
+}));
+
+const fmt = (n: number) => n.toFixed(1);
+---
+<svg class="gathering" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="gathering-title gathering-desc" preserveAspectRatio="xMidYMid slice">
+  <title id="gathering-title">Many hands, one light</title>
+  <desc id="gathering-desc">A circle of people sit together under a night sky with their hands raised. A thread of light rises from every pair of hands and gathers into one bright shared orb above them.</desc>
+  <defs>
+    <radialGradient id="g-orb" cx="50%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#fffbe9" />
+      <stop offset="0.35" stop-color="#ffe39a" />
+      <stop offset="0.7" stop-color="#f2a93b" />
+      <stop offset="1" stop-color="#c2591f" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="g-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd77a" stop-opacity="0.55" />
+      <stop offset="0.5" stop-color="#9b6bff" stop-opacity="0.16" />
+      <stop offset="1" stop-color="#5a3fd0" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="g-ground" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffcf6b" stop-opacity="0.32" />
+      <stop offset="1" stop-color="#ffcf6b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <g class="stars">
+    {stars.map((st) => <circle class={`star tw${st.i % 4}`} cx={fmt(st.x)} cy={fmt(st.y)} r={fmt(st.r)} fill="#e9e3ff" />)}
+  </g>
+
+  <ellipse cx={ring.cx} cy={ring.cy + 10} rx={ring.rx + 120} ry={ring.ry + 60} fill="url(#g-ground)" />
+  <circle class="halo" cx={orb.x} cy={orb.y} r={orb.r * 3.4} fill="url(#g-halo)" />
+
+  <g class="rays">
+    {figures.map((f) => (
+      <line class="ray" x1={fmt(f.hand.x)} y1={fmt(f.hand.y)} x2={orb.x} y2={orb.y}
+        stroke="#ffe7a8" stroke-opacity={fmt(0.25 + f.depth * 0.45)} stroke-width={fmt(0.8 + f.depth * 1.6)} stroke-linecap="round" />
+    ))}
+  </g>
+
+  <g class="pulses" aria-hidden="true">
+    {figures.map((f) => (
+      <line class={`pulse d${f.i % 5}`} x1={fmt(f.hand.x)} y1={fmt(f.hand.y)} x2={orb.x} y2={orb.y}
+        stroke="#fff6d6" stroke-width={fmt(1.2 + f.depth * 2)} stroke-linecap="round" stroke-dasharray="5 70" />
+    ))}
+  </g>
+
+  <g class="orb">
+    <circle class="orb-core" cx={orb.x} cy={orb.y} r={orb.r} fill="url(#g-orb)" />
+    <circle class="orb-ring r1" cx={orb.x} cy={orb.y} r={orb.r + 18} fill="none" stroke="#ffe39a" stroke-opacity="0.35" stroke-width="1.2" />
+    <circle class="orb-ring r2" cx={orb.x} cy={orb.y} r={orb.r + 40} fill="none" stroke="#c9b3ff" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="2 9" />
+  </g>
+
+  <g class="people">
+    {figures.map((f) => {
+      const shade = Math.round(26 + f.depth * 16);
+      const fill = `hsl(252 38% ${shade}%)`;
+      const rim = `hsl(42 95% ${Math.round(62 + f.depth * 14)}%)`;
+      const sx = f.lean * 40;
+      return (
+        <g transform={`translate(${fmt(f.x)} ${fmt(f.y)}) scale(${fmt(f.s)})`}>
+          <ellipse cx="0" cy="2" rx="30" ry="6" fill="#000" fill-opacity="0.35" />
+          <path d="M-26 0 Q-24 -12 -12 -14 L-10 -36 Q0 -42 10 -36 L12 -14 Q24 -12 26 0 Z" fill={fill} />
+          <path d={`M-8 -35 L${fmt(-17 + sx)} -64`} stroke={fill} stroke-width="6" stroke-linecap="round" fill="none" />
+          <path d={`M8 -35 L${fmt(17 + sx)} -64`} stroke={fill} stroke-width="6" stroke-linecap="round" fill="none" />
+          <circle cx={fmt(sx * 0.25)} cy="-48" r="7.5" fill={fill} />
+          <path d={`M-8 -35 L${fmt(-17 + sx)} -64 M8 -35 L${fmt(17 + sx)} -64`} stroke={rim} stroke-opacity="0.8" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          <circle class="spark" cx={fmt(sx)} cy="-68" r="4.5" fill="#fff1c2" />
+        </g>
+      );
+    })}
+  </g>
+</svg>
