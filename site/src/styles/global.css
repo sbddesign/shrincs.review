@@ -1,68 +1,110 @@
 @import "tailwindcss";
 
-/* shrincs.review: plain, readable, high-contrast. Colours are never the only carrier of meaning;
-   every state and severity is also written out as text. */
+/* shrincs.review: night indigo, warm gold and soft violet (the "spirit" design language), site-wide.
+   Colours are never the only carrier of meaning; every state and severity is also written out as text.
+   Token names are kept from the original theme so pages and components restyle without markup changes. */
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --color-ink: #16202a;
-  --color-muted: #4a5765;
-  --color-line: #c9d1d9;
-  --color-paper: #fbfbf9;
-  --color-accent: #0b5d6b;
-  --color-accent-soft: #e3f1f3;
-  --color-warn: #8a4b00;
-  --color-warn-soft: #fff3e0;
-  --color-bad: #9b1c1c;
-  --color-bad-soft: #fdecec;
-  --color-good: #1f6b2a;
-  --color-good-soft: #e8f5ea;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --color-ink: #f4f1ff;          /* body text */
+  --color-muted: #c4bce8;        /* secondary text: >= 7:1 on night, >= 5.5:1 on panels */
+  --color-line: #3b3478;         /* hairlines and borders */
+  --color-paper: #0c0a22;        /* page background (night) */
+  --color-night: #0c0a22;
+  --color-deep: #08071a;         /* footer, wells, code */
+  --color-panel: #17133f;        /* cards, table heads, inputs */
+  --color-panel-2: #221c5a;      /* raised panel, table header */
+  --color-gold: #ffd779;
+  --color-gold-2: #f2a93b;
+  --color-violet: #b9a3ff;
+  --color-accent: #ffd779;       /* links and primary actions */
+  --color-accent-soft: #221c5a;
+  --color-warn: #ffc46b;
+  --color-warn-soft: #34260f;
+  --color-bad: #ffa3a3;
+  --color-bad-soft: #3a1525;
+  --color-good: #93e2a5;
+  --color-good-soft: #11301f;
 }
 
 @layer base {
-  html { color: var(--color-ink); background: var(--color-paper); font-family: var(--font-sans); line-height: 1.55; }
-  a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; }
-  a:hover { text-decoration-thickness: 2px; }
-  :focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; border-radius: 2px; }
-  h1 { font-size: 1.85rem; font-weight: 700; line-height: 1.2; margin: 0.5rem 0 1rem; }
-  h2 { font-size: 1.35rem; font-weight: 700; margin: 2rem 0 0.75rem; }
-  h3 { font-size: 1.1rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
+  html { color: var(--color-ink); background: var(--color-paper); font-family: var(--font-sans); line-height: 1.6; color-scheme: dark; }
+  body { background: radial-gradient(90rem 40rem at 50% -12rem, rgba(76, 56, 180, 0.32), rgba(12, 10, 34, 0) 70%) no-repeat, var(--color-paper); }
+  a { color: var(--color-accent); text-decoration: underline; text-decoration-color: rgba(255, 215, 121, 0.45); text-underline-offset: 3px; }
+  a:hover { color: #fff0c4; text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; border-radius: 3px; }
+  ::selection { background: rgba(255, 215, 121, 0.3); color: #fff; }
+  h1 { font-family: var(--font-serif); font-size: clamp(2rem, 4.2vw, 2.9rem); font-weight: 500; line-height: 1.12; margin: 1rem 0 1.1rem;
+    color: #fffaf0; text-shadow: 0 0 24px rgba(255, 199, 90, 0.25); }
+  h2 { font-family: var(--font-serif); font-size: clamp(1.4rem, 2.6vw, 1.8rem); font-weight: 500; line-height: 1.25; margin: 2.4rem 0 0.8rem; color: #fffaf0; }
+  h3 { font-size: 1.08rem; font-weight: 600; margin: 1.4rem 0 0.5rem; color: var(--color-gold); }
+  h4 { font-weight: 600; color: var(--color-ink); }
   p { margin: 0.6rem 0; }
+  strong { color: #fffaf0; }
   code, pre, kbd { font-family: var(--font-mono); font-size: 0.92em; }
-  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
-  th, td { border-bottom: 1px solid var(--color-line); padding: 0.4rem 0.5rem; text-align: left; vertical-align: top; }
-  th { font-weight: 600; background: #f1f3f4; }
-  caption { text-align: left; font-weight: 600; padding: 0.4rem 0; }
-  dt { font-weight: 600; }
+  :not(pre) > code { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 4px; padding: 0 0.3em; }
+  hr { border: 0; border-top: 1px solid var(--color-line); margin: 2rem 0; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.95rem; }
+  th, td { border-bottom: 1px solid var(--color-line); padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; }
+  th { font-weight: 600; background: var(--color-panel-2); color: #fffaf0; }
+  thead th:first-child { border-top-left-radius: 10px; }
+  thead th:last-child { border-top-right-radius: 10px; }
+  tbody tr:hover td { background: rgba(185, 163, 255, 0.05); }
+  caption { text-align: left; font-weight: 600; padding: 0.4rem 0; color: var(--color-muted); }
+  dt { font-weight: 600; color: #fffaf0; }
   ul.plain { list-style: none; padding: 0; }
+  input, select, textarea { background: var(--color-panel); color: var(--color-ink); border: 1px solid var(--color-line); border-radius: 8px; }
+  input::placeholder, textarea::placeholder { color: #9d95c9; }
+  button { color: inherit; }
+  details > summary { cursor: pointer; }
 }
 
 @layer components {
-  .skip-link { position: absolute; left: -9999px; top: 0; background: #fff; padding: 0.5rem 1rem; z-index: 10; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: var(--color-gold); color: #2a1600; font-weight: 700; padding: 0.5rem 1rem; border-radius: 0 0 8px 0; z-index: 50; }
   .skip-link:focus { left: 0.5rem; top: 0.5rem; }
   .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
   .prose-ugc { overflow-wrap: anywhere; }
   .prose-ugc ul { list-style: disc; padding-left: 1.5rem; }
   .prose-ugc ol { list-style: decimal; padding-left: 1.5rem; }
-  .prose-ugc pre { background: #f1f3f4; padding: 0.75rem; overflow-x: auto; border-radius: 4px; }
+  .prose-ugc pre { background: var(--color-deep); border: 1px solid var(--color-line); padding: 0.85rem 1rem; overflow-x: auto; border-radius: 10px; }
   .prose-ugc blockquote { border-left: 4px solid var(--color-line); padding-left: 0.75rem; color: var(--color-muted); }
   .prose-ugc table { margin: 0.5rem 0; }
-  .card { border: 1px solid var(--color-line); border-radius: 6px; background: #fff; padding: 0.9rem 1rem; }
+  /* Glow card: a violet glass panel. */
+  .card { border: 1px solid rgba(185, 163, 255, 0.2); border-radius: 18px; padding: 1rem 1.15rem;
+    background: linear-gradient(180deg, rgba(56, 44, 140, 0.42), rgba(23, 19, 63, 0.75)); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+  .card > :first-child { margin-top: 0; }
+  /* Panel: the flat version, for boxes that hold lists or tables. */
+  .panel { border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-panel); }
+  .bg-panel { background-color: var(--color-panel); }
+  .bg-panel-2 { background-color: var(--color-panel-2); }
+  /* Page intro: kicker + serif title + lede, the same rhythm as the home hero. */
+  .kicker { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-gold); font-weight: 600; margin: 0; }
+  .lede { font-size: 1.12rem; color: var(--color-ink); max-width: 46rem; }
+  .glow-rule { height: 1px; border: 0; margin: 2.5rem 0; background: linear-gradient(90deg, rgba(255, 215, 121, 0), rgba(255, 215, 121, 0.55), rgba(255, 215, 121, 0)); }
   .muted { color: var(--color-muted); }
   .mono { font-family: var(--font-mono); overflow-wrap: anywhere; }
   .tag { display: inline-block; border: 1px solid currentColor; border-radius: 4px; padding: 0 0.4rem; font-size: 0.82rem; font-weight: 600; line-height: 1.5; white-space: nowrap; }
-  .tag-state { color: var(--color-ink); background: #eef1f4; }
+  .tag-state { color: var(--color-ink); background: var(--color-panel-2); border-color: rgba(185, 163, 255, 0.5); }
   .tag-good { color: var(--color-good); background: var(--color-good-soft); }
   .tag-bad { color: var(--color-bad); background: var(--color-bad-soft); }
   .tag-warn { color: var(--color-warn); background: var(--color-warn-soft); }
   /* Claimed severity: dashed outline, unfilled. Verified severity: solid, filled. Distinct without colour. */
-  .sev-claimed { border-style: dashed; color: var(--color-warn); background: #fff; }
-  .sev-verified { border-style: solid; border-width: 2px; color: #fff; background: var(--color-accent); border-color: var(--color-accent); }
-  .sev-none { border-style: dotted; color: var(--color-muted); background: #fff; }
+  .sev-claimed { border-style: dashed; color: var(--color-warn); background: transparent; }
+  .sev-verified { border-style: solid; border-width: 2px; color: #2a1600; background: var(--color-gold); border-color: var(--color-gold); }
+  .sev-none { border-style: dotted; color: var(--color-muted); background: transparent; }
   .unverified { font-weight: 700; color: var(--color-bad); letter-spacing: 0.02em; }
-  .join-box { border: 2px solid var(--color-accent); border-radius: 8px; background: var(--color-accent-soft); padding: 1rem; }
-  .btn { display: inline-block; border: 2px solid var(--color-accent); background: var(--color-accent); color: #fff; border-radius: 6px; padding: 0.35rem 0.9rem; font-weight: 600; cursor: pointer; }
-  .btn:hover { background: #084852; }
+  .join-box { border: 1px solid rgba(255, 215, 121, 0.55); border-radius: 24px; padding: 1.5rem 1.4rem;
+    background: radial-gradient(120% 140% at 50% 0%, rgba(255, 199, 90, 0.16), rgba(42, 34, 104, 0.55) 55%, rgba(12, 10, 34, 0.9));
+    box-shadow: 0 0 60px rgba(255, 190, 80, 0.14), inset 0 0 40px rgba(255, 215, 121, 0.05); }
+  .join-box > h2 { margin-top: 0; }
+  .join-box [data-join-line] { background: rgba(8, 7, 26, 0.85); color: #fff3cf; border-color: rgba(255, 215, 121, 0.4); border-radius: 14px; padding: 1rem 1.1rem; }
+  /* Gold pill: the primary action. */
+  .btn { display: inline-block; border: 0; border-radius: 999px; padding: 0.55rem 1.3rem; font-weight: 700; cursor: pointer; color: #2a1600; text-decoration: none;
+    background: radial-gradient(circle at 50% 30%, #fff2c7, var(--color-gold) 45%, var(--color-gold-2)); box-shadow: 0 0 0 1px rgba(255, 233, 170, 0.6), 0 0 22px rgba(255, 196, 80, 0.4); }
+  .btn-ghost { display: inline-block; border: 1px solid rgba(205, 198, 238, 0.45); border-radius: 999px; padding: 0.5rem 1.2rem; color: var(--color-ink); text-decoration: none; }
+  .btn-ghost:hover { border-color: var(--color-gold); color: var(--color-gold); }
+  .btn:hover { color: #2a1600; box-shadow: 0 0 0 1px #fff3cc, 0 0 36px rgba(255, 196, 80, 0.65); }
   /* Copy button: icon swaps copy → check inside the button for ~2 s; the status text is for screen readers only. */
   .copy-btn { display: inline-flex; align-items: center; gap: 0.5rem; }
   .copy-icon { display: inline-grid; width: 18px; height: 18px; }
@@ -84,21 +126,32 @@
     .nav-inline { display: none; }
     .nav-menu { display: block; }
     .nav-menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; font-size: 0.95rem;
-      padding: 0.4rem 0.75rem; border: 1px solid var(--color-line); border-radius: 6px; user-select: none; }
+      padding: 0.4rem 0.75rem; border: 1px solid rgba(205, 198, 238, 0.4); border-radius: 8px; user-select: none; }
     .nav-menu > summary::-webkit-details-marker { display: none; }
     .nav-menu-icon { display: inline-grid; gap: 4px; width: 18px; }
     .nav-menu-icon span { display: block; height: 2px; border-radius: 1px; background: currentColor; transition: transform 0.2s ease, opacity 0.2s ease; }
     .nav-menu[open] .nav-menu-icon span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
     .nav-menu[open] .nav-menu-icon span:nth-child(2) { opacity: 0; }
     .nav-menu[open] .nav-menu-icon span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
-    .nav-menu-panel { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border-bottom: 1px solid var(--color-line);
-      box-shadow: 0 12px 24px rgba(22, 32, 42, 0.12); }
+    .nav-menu-panel { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: rgba(12, 10, 34, 0.97); border-bottom: 1px solid rgba(255, 215, 121, 0.18);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5); }
     .nav-menu-panel ul { list-style: none; margin: 0; padding: 0.5rem 1rem 0.75rem; }
-    .nav-menu-panel a { display: block; padding: 0.6rem 0.25rem; font-size: 1.05rem; text-decoration: none; border-bottom: 1px solid #eef1f4; }
+    .nav-menu-panel a { display: block; padding: 0.6rem 0.25rem; font-size: 1.05rem; text-decoration: none; color: var(--color-muted); border-bottom: 1px solid rgba(201, 179, 255, 0.12); }
     .nav-menu-panel li:last-child a { border-bottom: 0; }
-    .nav-menu-panel a[aria-current="page"] { font-weight: 700; color: var(--color-ink); }
+    .nav-menu-panel a[aria-current="page"] { font-weight: 700; color: var(--color-gold); }
   }
   @media (prefers-reduced-motion: reduce) { .nav-menu-icon span { transition: none; } }
-  .facet a[aria-current="page"] { font-weight: 700; text-decoration: none; color: var(--color-ink); }
-  .ugc-block { border-left: 4px solid var(--color-warn); background: var(--color-warn-soft); padding: 0.75rem 1rem; }
+  /* Filter facets: every link is a pill with a >= 24 px target; the current one is filled gold. */
+  .facet a { display: inline-block; min-height: 1.6rem; line-height: 1.6rem; padding: 0 0.6rem; border-radius: 999px; margin: 0.1rem 0; }
+  .facet a[aria-current="page"] { font-weight: 700; text-decoration: none; color: #2a1600; background: var(--color-gold); }
+  .ugc-block { border-left: 4px solid var(--color-warn); background: var(--color-warn-soft); padding: 0.75rem 1rem; border-radius: 0 10px 10px 0; }
 }
+
+/* Site chrome (header and footer live in layouts/Base.astro). Unlayered so it wins over their bg-white/border utilities.
+   Header markup is owned by the header work; only colours here. */
+body > header { background: rgba(12, 10, 34, 0.85); border-color: rgba(255, 215, 121, 0.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+body > header a.text-ink { color: var(--color-ink); }
+body > header nav a { color: var(--color-muted); text-decoration: none; }
+body > header nav a[aria-current="page"], body > header nav a:hover { color: var(--color-gold); }
+body > header .nav-menu[open] > summary { border-color: var(--color-gold); color: var(--color-gold); }
+body > footer { background: var(--color-deep); border-color: rgba(255, 215, 121, 0.15); }
