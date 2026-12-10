@@ -59,7 +59,7 @@ const asked = [...nodeIndex.values()].filter((n) => n.data.asker === id);
 ) : (
 <Base title={`${login} (person)`}>
   <p class="crumb"><a href="/people/">← People</a></p>
-  <div class="page-intro"><p class="kicker">Contributor</p>
+  <div class="page-intro"><p class="kicker">Operator</p>
   <h1>{login}</h1></div>
   <dl class="facts card" data-person-facts>
     <dt>GitHub</dt><dd>{p.login ? <a href={githubUser(p.login)}>github.com/{p.login}</a> : "login not known yet"}</dd>

@@ -30,6 +30,7 @@ const duplicates = Object.entries(o?.duplicate ?? {});
 ---
 <Base title={`${f.verified ? "" : "[UNVERIFIED CLAIM] "}${f.id}: ${f.title}`} noindex={noindex}>
   <p class="text-sm"><a href="/findings/">Findings</a> / <span class="mono">{f.id}</span></p>
+  <p class="kicker wr-kicker">Finding report</p>
   <h1><span class="mono">{f.id}</span>: {f.title}</h1>
   <div class="flex flex-wrap gap-3 items-center mb-3" data-finding-labels>
     <StateLabel state={f.state} />

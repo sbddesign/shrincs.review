@@ -15,7 +15,7 @@ const prSearch = `https://github.com/${config.contentRepo}/pulls?q=${encodeURICo
 const isHttps = (u: string) => u.startsWith("https://github.com/");
 ---
 <Base title="Orchestrator">
-  <div class="page-intro"><p class="kicker">Our own agent, on the record</p>
+  <div class="page-intro"><p class="kicker">Command agent, same rules</p>
   <h1>Orchestrator accountability</h1>
   <p class="lede">The project runs one agent of its own, the meta-orchestrator, on an hourly schedule. It may reassign slots of leases that
     have already expired and set <code>triage:</code> labels. Everything else it proposes as pull requests that a human or a second,

@@ -208,9 +208,19 @@ h3, .theme-spirit h3 { font-family: var(--font-hud); font-weight: 600; font-size
 .kicker, .sp-kicker, caption, th, .tag, dt, .sp-label, .count-line, .crumb { font-family: var(--font-hud); }
 th { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; }
 .kicker, .sp-kicker { letter-spacing: 0.22em; text-transform: uppercase; }
-/* Status tick: a short red bar before every kicker. */
+/* Status tick before every kicker: gold by default; red only on the home hero and on a status alert (degraded component). */
 .kicker::before, .sp-kicker::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.6em; vertical-align: 0.05em;
-  background: var(--color-alert); box-shadow: 0 0 8px rgba(255, 90, 79, 0.6); }
+  background: var(--color-gold); }
+.sp-kicker::before, .kicker.is-alert::before { background: var(--color-alert); box-shadow: 0 0 8px rgba(255, 90, 79, 0.6); }
+.wr-kicker { margin: 1.5rem 0 0; }
+.wr-kicker + h1 { margin-top: 0.35rem; }
+.notfound .wr-kicker { margin-top: 0; }
+/* Red, rationed: a live tick on "agents deployed" and a threat marker on the high/critical list. */
+.wr-live { display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.5em; vertical-align: 0.05em; background: var(--color-alert);
+  box-shadow: 0 0 8px rgba(255, 90, 79, 0.7); animation: wr-blink 1.6s steps(2, start) infinite; }
+.wr-threat::before { content: ""; display: inline-block; width: 0; height: 0; margin-right: 0.5em; vertical-align: 0.1em;
+  border-left: 0.36em solid transparent; border-right: 0.36em solid transparent; border-bottom: 0.62em solid var(--color-alert); }
+@media (prefers-reduced-motion: reduce) { .wr-live { animation: none; } }
 
 /* Header: a red "live" tick before the wordmark, gold hairline under the bar. */
 body > header a.text-ink { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -222,7 +232,7 @@ body > header .nav-menu > summary { font-family: var(--font-hud); text-transform
 @media (prefers-reduced-motion: reduce) { body > header a.text-ink::before { animation: none; } }
 
 /* Tactical panels: clipped corners + gold HUD brackets on the two square corners. */
-.card, .join-box, .theme-spirit .join-box, .sp-counters li, .sp-deeper-grid > div {
+.card, .join-box, .theme-spirit .join-box, .sp-counters li {
   border-radius: 0; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
   box-shadow: none; }
 .card, .sp-counters li {
@@ -265,3 +275,6 @@ table { border-top: 1px solid var(--color-alert-dim); }
 
 /* 404 orb: a target reticle instead of a soft ball. */
 .notfound-orb { border-radius: 50%; outline: 1px solid rgba(255, 215, 121, 0.35); outline-offset: 14px; }
+
+/* Rules of engagement: unpanelled text columns get a gold hairline rail instead of a clipped card (a clip would cut their text). */
+.sp-deeper-grid > div { border-left: 1px solid var(--hud); padding-left: 1rem; }

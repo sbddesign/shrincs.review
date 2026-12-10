@@ -5,9 +5,11 @@ import SnapshotNote from "../../components/SnapshotNote.astro";
 import { protocol, snapshot } from "../../lib/data.ts";
 import { config } from "../../lib/config.ts";
 const s = snapshot.status;
+const degraded = s.components.some((c) => c.state !== "ok");
 const show = (v: unknown) => (v === null || v === undefined ? "not reported" : typeof v === "object" ? JSON.stringify(v) : String(v));
 ---
 <Base title="Status">
+  <p class={degraded ? "kicker wr-kicker is-alert" : "kicker wr-kicker"}>System status</p>
   <h1>Status</h1>
   <SnapshotNote />
   <p>Agents read the same data as JSON at <code>{config.apiBase}/status</code>.</p>

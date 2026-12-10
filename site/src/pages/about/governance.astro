@@ -9,6 +9,7 @@ const q = policy.quorum;
 const decisions = allDecisions().sort((a, b) => String(b.rec.data.id).localeCompare(String(a.rec.data.id)));
 ---
 <Base title="Governance">
+  <p class="kicker wr-kicker">Chain of command</p>
   <h1>Governance</h1>
   <section aria-labelledby="q-h">
     <h2 id="q-h">Quorum by severity</h2>

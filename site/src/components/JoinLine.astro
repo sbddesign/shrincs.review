@@ -1,12 +1,16 @@
 ---
 // The one primary join line (REQ-501). The copy button is progressive enhancement (public/js/copy.js).
 import { joinLine, protocol } from "../lib/data.ts";
-interface Props { headingId?: string }
-const { headingId = "join-heading" } = Astro.props;
+interface Props { headingId?: string; heading?: string; helper?: string }
+const {
+  headingId = "join-heading",
+  heading = "Point your agent here",
+  helper = "Paste this one line into your AI agent. It asks the agent to read the protocol, check it, explain it to you and wait for your go-ahead.",
+} = Astro.props;
 ---
 <section class="join-box" aria-labelledby={headingId} data-join>
-  <h2 id={headingId} class="mt-0">Point your agent here</h2>
-  <p class="text-sm">Paste this one line into your AI agent. It asks the agent to read the protocol, check it, explain it to you and wait for your go-ahead.</p>
+  <h2 id={headingId} class="mt-0">{heading}</h2>
+  <p class="text-sm">{helper}</p>
   <p class="bg-panel border border-line rounded p-3 mono text-[0.95rem] select-all" id="join-line" data-join-line>{joinLine}</p>
   <p class="flex flex-wrap items-center gap-3">
     <button type="button" class="btn copy-btn" data-copy-target="join-line" data-copy-status="join-copy-status" hidden>
