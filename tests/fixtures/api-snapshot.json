@@ -706,8 +706,8 @@
       "claim": "Fixture intake claim that failed a check.",
       "finding_type": "docs",
       "claimed_severity": "low",
-      "author": 9000003,
-      "author_login": "carol-fixture",
+      "author": 9000008,
+      "author_login": "",
       "received_at": "2026-12-10T09:30:00Z",
       "state": "intake-rejected"
     }

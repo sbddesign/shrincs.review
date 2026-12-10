@@ -108,6 +108,7 @@ const TYPES: Record<string, string> = {
   mjs: "text/javascript; charset=utf-8",
   json: "application/json",
   txt: "text/plain; charset=utf-8",
+  md: "text/markdown; charset=utf-8",
   xml: "application/xml",
   svg: "image/svg+xml",
   png: "image/png",
@@ -135,9 +136,11 @@ export function contentType(path: string): string {
 export const isHtml = (path: string) => /\.html?$/i.test(path);
 /** Astro writes content-hashed bundles under `_astro/`; their names change whenever their bytes do. */
 export const isHashedAsset = (path: string) => path.startsWith("_astro/");
+/** Text views of the pages (Markdown twins, llms.txt): they change with the HTML, so they get its cache rules. */
+export const isPageText = (path: string) => /\.md$/i.test(path) || /^llms(-full)?\.txt$/.test(path);
 
 export function cacheControl(path: string): string {
-  if (isHtml(path)) return "public, max-age=60, must-revalidate";
+  if (isHtml(path) || isPageText(path)) return "public, max-age=60, must-revalidate";
   if (isHashedAsset(path)) return "public, max-age=31536000, immutable";
   return "public, max-age=300";
 }
@@ -279,8 +282,10 @@ async function run(cfg: DeployConfig, deps: DeployDeps, now: () => Date, log: No
   const stale = existing.filter((k) => k.startsWith(prefix) && !k.startsWith(reserved) && !Object.hasOwn(next, k.slice(prefix.length)));
   if (stale.length) await deps.store.delete(stale);
 
-  const htmlTouched = [...changed.map((f) => f.path), ...stale.map((k) => k.slice(prefix.length))].filter(isHtml);
-  let paths = [...new Set(htmlTouched.flatMap(htmlPaths))].sort();
+  const touched = [...changed.map((f) => f.path), ...stale.map((k) => k.slice(prefix.length))];
+  const htmlTouched = touched.filter(isHtml);
+  const textTouched = touched.filter(isPageText).map((p) => `/${p.split("/").map(encodeURIComponent).join("/")}`);
+  let paths = [...new Set([...htmlTouched.flatMap(htmlPaths), ...textTouched])].sort();
   if (paths.length > MAX_INVALIDATION_PATHS) paths = ["/*"];
   if (paths.length) await deps.cdn.invalidate(paths, `site-${pointer.sha}-${pointer.run_id}`);
 

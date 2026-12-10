@@ -412,6 +412,16 @@ resource "aws_cloudfront_function" "viewer_request" {
   })
 }
 
+# Viewer response (agent UX): `Link` to each HTML page's Markdown twin, and X-Robots-Tag noindex on the twins.
+# Static code (no template inputs); the page -> twin mapping matches site/src/lib/markdown-twin.ts.
+resource "aws_cloudfront_function" "viewer_response" {
+  name    = "${var.name_prefix}-viewer-response"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  comment = "Link header to the Markdown twin of HTML pages; noindex on twins"
+  code    = file("${path.module}/viewer-response.js")
+}
+
 # HTTP inside the VPC from CloudFront's VPC-origin ENIs to the API port. No public path to the host exists.
 resource "aws_cloudfront_vpc_origin" "api" {
   vpc_origin_endpoint_config {
@@ -487,6 +497,10 @@ resource "aws_cloudfront_distribution" "site" {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.viewer_request.arn
     }
+    function_association {
+      event_type   = "viewer-response"
+      function_arn = aws_cloudfront_function.viewer_response.arn
+    }
     # Unknown site paths: the site's 404 page with status 404 (ADR 5072). Default behaviour only.
     lambda_function_association {
       event_type   = "origin-response"
@@ -530,6 +544,10 @@ resource "aws_cloudfront_distribution" "site" {
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.viewer_request.arn
+    }
+    function_association {
+      event_type   = "viewer-response"
+      function_arn = aws_cloudfront_function.viewer_response.arn
     }
   }
 

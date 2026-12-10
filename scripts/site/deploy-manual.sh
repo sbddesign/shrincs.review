@@ -89,6 +89,7 @@ content_type() {
     js|mjs) echo "text/javascript; charset=utf-8" ;;
     json|map) echo "application/json" ;;
     txt) echo "text/plain; charset=utf-8" ;;
+    md) echo "text/markdown; charset=utf-8" ;;
     xml) echo "application/xml" ;;
     svg) echo "image/svg+xml" ;;
     png) echo "image/png" ;;
@@ -108,6 +109,7 @@ content_type() {
 cache_control() {
   case "$1" in
     *.html|*.htm|*.HTML|*.HTM) echo "public, max-age=60, must-revalidate" ;;
+    *.md|*.MD|llms.txt|llms-full.txt) echo "public, max-age=60, must-revalidate" ;;
     _astro/*) echo "public, max-age=31536000, immutable" ;;
     *) echo "public, max-age=300" ;;
   esac

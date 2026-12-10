@@ -511,6 +511,18 @@ describe("helpers and configuration", () => {
     expect(htmlPaths("nodes/n 1/index.html")).toEqual(["/nodes/n%201/", "/nodes/n%201", "/nodes/n%201/index.html"]);
   });
 
+  it("serves Markdown twins and llms.txt as text with the HTML cache rules, and invalidates them", async () => {
+    expect(contentType("join.md")).toBe("text/markdown; charset=utf-8");
+    expect(contentType("llms.txt")).toBe("text/plain; charset=utf-8");
+    for (const p of ["join.md", "findings/FND-000001.md", "llms.txt", "llms-full.txt"]) expect(cacheControl(p)).toBe("public, max-age=60, must-revalidate");
+    expect(cacheControl("swarm/protocol.txt")).toBe("public, max-age=300");
+    const s = setup();
+    s.github.publish({ sha: SHA1, runId: 4242, files: { ...SITE_V1, "index.md": "# v1", "about.md": "# about", "llms.txt": "# x", "nodes/n 1.md": "n" } });
+    await deploy(CFG, s.deps, now);
+    expect(s.store.objects.get("site/about.md")!.contentType).toBe("text/markdown; charset=utf-8");
+    expect(s.invalidations[0]!.paths).toEqual(expect.arrayContaining(["/index.md", "/about.md", "/llms.txt", "/nodes/n%201.md"]));
+  });
+
   it("parses the release pointer strictly", () => {
     expect(parsePointer(Buffer.from(JSON.stringify({ sha: SHA1, run_id: 1, digest: `sha256:${DIGEST}` })))).toEqual({ sha: SHA1, run_id: 1, digest: DIGEST });
     for (const bad of [{ sha: "x", run_id: 1, digest: `sha256:${DIGEST}` }, { sha: SHA1, run_id: 0, digest: `sha256:${DIGEST}` }, { sha: SHA1, run_id: 1, digest: DIGEST }]) {
