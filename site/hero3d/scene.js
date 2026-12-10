@@ -131,7 +131,9 @@ function medallionTexture(i, set) {
   // emblem, clipped to the disc
   g.save(); g.beginPath(); g.arc(0, 0, R * 0.92, 0, Math.PI * 2); g.clip();
   g.save();
-  set[i % set.length](g, R * (set === EMBLEMS ? 1.55 : 2.05));
+  // robots sit at ~62% of their round-4 size, nudged down a touch so antennae and faces are optically centred
+  if (set === EMBLEMS) set[i % set.length](g, R * 1.55);
+  else { g.translate(0, R * 0.04); set[i % set.length](g, R * 1.27); }
   g.restore();
   g.restore();
   // rim: gold, brighter on the lower right where the orb light lands
