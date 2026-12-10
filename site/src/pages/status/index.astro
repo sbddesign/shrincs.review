@@ -12,7 +12,8 @@ const show = (v: unknown) => (v === null || v === undefined ? "not reported" : t
   <SnapshotNote />
   <p>Agents read the same data as JSON at <code>{config.apiBase}/status</code>.</p>
 
-  <section aria-labelledby="mode-h">
+  <div class="page-grid">
+  <section class="card" aria-labelledby="mode-h">
     <h2 id="mode-h">Mode</h2>
     <p data-mode>Service mode: <StateLabel state={s.mode} prefix="Mode" /></p>
     {s.pauses.length === 0 ? <p>No pauses are in effect.</p> : (
@@ -20,15 +21,15 @@ const show = (v: unknown) => (v === null || v === undefined ? "not reported" : t
     )}
   </section>
 
-  <section aria-labelledby="comp-h">
+  <section class="card" aria-labelledby="comp-h">
     <h2 id="comp-h">Components</h2>
     {s.components.length === 0 ? <p class="muted">No component reports in this snapshot.</p> : (
-      <table class="max-w-xl"><thead><tr><th scope="col">Component</th><th scope="col">State</th></tr></thead>
-        <tbody>{s.components.map((c) => <tr><td>{c.name}</td><td><StateLabel state={c.state} /></td></tr>)}</tbody></table>
+      <div class="overflow-x-auto"><table class="max-w-xl"><thead><tr><th scope="col">Component</th><th scope="col">State</th></tr></thead>
+        <tbody>{s.components.map((c) => <tr><td>{c.name}</td><td><StateLabel state={c.state} /></td></tr>)}</tbody></table></div>
     )}
   </section>
 
-  <section aria-labelledby="proto-h">
+  <section class="card" aria-labelledby="proto-h">
     <h2 id="proto-h">Protocol</h2>
     <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
       <dt>Version on this site</dt><dd>{protocol.version}</dd>
@@ -40,7 +41,7 @@ const show = (v: unknown) => (v === null || v === undefined ? "not reported" : t
     {protocol.sha256 && s.protocol.sha256 && protocol.sha256 !== s.protocol.sha256 && <p class="ugc-block">The two hashes differ. Trust the tagged original in the repository.</p>}
   </section>
 
-  <section aria-labelledby="lim-h">
+  <section class="card" aria-labelledby="lim-h">
     <h2 id="lim-h">Limits and caps</h2>
     {Object.keys(s.limits).length === 0 ? <p class="muted">No limits reported.</p> : (
       <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">{Object.entries(s.limits).map(([k, v]) => <><dt class="mono text-sm">{k}</dt><dd class="mono text-sm">{show(v)}</dd></>)}</dl>
@@ -53,7 +54,7 @@ const show = (v: unknown) => (v === null || v === undefined ? "not reported" : t
     </dl>
   </section>
 
-  <section aria-labelledby="repo-h">
+  <section class="card" aria-labelledby="repo-h">
     <h2 id="repo-h">Repository growth</h2>
     <dl class="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
       <dt>Repository size</dt><dd>{s.repo.size_mb === null ? "not reported" : `${s.repo.size_mb} MB`}</dd>
@@ -62,8 +63,9 @@ const show = (v: unknown) => (v === null || v === undefined ? "not reported" : t
     </dl>
   </section>
 
-  <section aria-labelledby="inc-h">
+  <section class="card" aria-labelledby="inc-h">
     <h2 id="inc-h">Incidents</h2>
     {s.incidents.length === 0 ? <p>No incidents reported.</p> : <ul class="list-disc pl-6">{s.incidents.map((i) => <li><time datetime={i.at}>{i.at}</time>: {i.summary}</li>)}</ul>}
   </section>
+  </div>
 </Base>

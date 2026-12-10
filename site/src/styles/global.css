@@ -141,6 +141,19 @@
     .nav-menu-panel a[aria-current="page"] { font-weight: 700; color: var(--color-gold); }
   }
   @media (prefers-reduced-motion: reduce) { .nav-menu-icon span { transition: none; } }
+  /* Page layouts used by the inner pages. */
+  .page-grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); margin-top: 1.5rem; align-items: start; }
+  .page-grid > .card > h2 { margin-top: 0; font-size: 1.4rem; }
+  dl.grid > dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  /* Key/value lists stack on phones: label above value. */
+  @media (max-width: 640px) { dl.grid { grid-template-columns: minmax(0, 1fr); } dl.grid > dd { margin-bottom: 0.45rem; } }
+  dl.grid > dt { color: var(--color-muted); font-weight: 600; }
+  .notfound { text-align: center; padding: 4rem 0 3rem; }
+  .notfound .lede { margin: 0 auto; }
+  .notfound-orb { display: block; width: 7rem; height: 7rem; margin: 0 auto 1rem; border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #fffbe9, #ffe39a 30%, #f2a93b 60%, rgba(194, 89, 31, 0) 72%);
+    box-shadow: 0 0 80px rgba(255, 196, 80, 0.35); }
+  .notfound-links { list-style: none; padding: 0; margin-top: 1.8rem; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
   /* Filter facets: every link is a pill with a >= 24 px target; the current one is filled gold. */
   .facet a { display: inline-block; min-height: 1.6rem; line-height: 1.6rem; padding: 0 0.6rem; border-radius: 999px; margin: 0.1rem 0; }
   .facet a[aria-current="page"] { font-weight: 700; text-decoration: none; color: #2a1600; background: var(--color-gold); }

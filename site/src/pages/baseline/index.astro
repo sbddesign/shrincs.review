@@ -20,7 +20,7 @@ const yesNo = (v: unknown) => (v === true ? "yes" : v === false ? "no" : "not st
 ---
 <Base title="Baseline">
   <h1>Baseline {repo.baselineCurrent}</h1>
-  <p class="max-w-3xl">
+  <p class="max-w-3xl lede">
     Every task and finding cites a pinned revision: a repository at a full commit hash. A baseline is an immutable, named set of such
     pins; <code>baseline/CURRENT</code> names the active one. Upstream SHRINCS material is linked and pinned, never copied into this
     repository. A new baseline is a reviewed pull request that adds a new directory.
@@ -61,10 +61,10 @@ const yesNo = (v: unknown) => (v === true ? "yes" : v === false ? "no" : "not st
     <h2 id="rev-h">Revision map</h2>
     <p class="text-sm muted">Which specification commit (the pin's <code>bip_window</code>) each pinned artifact targets. Artifacts on an older window need window-aware cross-testing.</p>
     {windows.size === 0 ? <p class="muted">No pins yet.</p> : (
-      <table class="max-w-3xl">
+      <div class="overflow-x-auto"><table class="max-w-3xl">
         <thead><tr><th scope="col">Spec window</th><th scope="col">Pins targeting it</th></tr></thead>
         <tbody>{[...windows.entries()].sort().map(([w, keys]) => <tr><td class="mono">{w}</td><td>{keys.join(", ")}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     )}
   </section>
 
