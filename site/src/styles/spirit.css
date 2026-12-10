@@ -135,3 +135,6 @@
   .sp-hero-text { margin-top: -0.5rem; }
   .sp-hero h1 br { display: none; }
 }
+
+/* Shared severity marker, lifted for the dark background (the base red is tuned for paper). */
+.theme-spirit .unverified { color: #ffa3a3; }
