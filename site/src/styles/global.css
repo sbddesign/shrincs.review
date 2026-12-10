@@ -71,11 +71,16 @@
   .copy-btn[data-copy-state="copied"] .icon-copy { opacity: 0; transform: scale(0.6); }
   .copy-btn[data-copy-state="copied"] .icon-check { opacity: 1; transform: scale(1); }
   @media (prefers-reduced-motion: reduce) { .copy-icon svg { transition: none; } }
-  /* Header: inline nav on wide screens, a <details> disclosure menu below 768px. */
-  .site-bar { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1.5rem; row-gap: 0.25rem; position: relative; }
+  /* Header: inline nav on wide screens, a <details> disclosure menu below 768px. It stays pinned to the top while
+     scrolling (sticky, so it keeps its place in the flow), and its content spans the .wrap edge to edge so the
+     inset is the same on both sides. --hdr-h is the bar height; anchors clear it via scroll-padding-top. */
+  :root { --hdr-h: 3.25rem; scroll-padding-top: calc(var(--hdr-h) + 1.25rem); }
+  body > header { position: sticky; top: 0; z-index: 30; }
+  .site-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 1.5rem; row-gap: 0.25rem;
+    position: relative; min-height: var(--hdr-h); padding-top: 0.35rem; padding-bottom: 0.35rem; }
   .nav-menu { display: none; }
   @media (max-width: 767px) {
-    .site-bar { align-items: center; justify-content: space-between; }
+    :root { --hdr-h: 4.125rem; }
     .nav-inline { display: none; }
     .nav-menu { display: block; }
     .nav-menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; font-size: 0.95rem;

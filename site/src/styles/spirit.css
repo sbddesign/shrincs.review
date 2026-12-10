@@ -21,11 +21,11 @@
 /* Smooth in-page jumps ("Send us your agent"), with room above the join box. */
 html:has(body.theme-spirit) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html:has(body.theme-spirit) { scroll-behavior: auto; } }
-.theme-spirit #join-heading { scroll-margin-top: calc(15vh + 1.8rem); }
-.theme-spirit #sp-deeper-title { scroll-margin-top: 12vh; }
+.theme-spirit #join-heading { scroll-margin-top: max(0px, calc(15vh + 0.55rem - var(--hdr-h))); }
+.theme-spirit #sp-deeper-title { scroll-margin-top: max(0px, calc(12vh - 1.25rem - var(--hdr-h))); }
 
 /* Shared chrome, recoloured. */
-.theme-spirit > header { background: rgba(12, 10, 34, 0.85); border-color: rgba(255, 215, 121, 0.18); position: relative; z-index: 2; }
+.theme-spirit > header { background: rgba(12, 10, 34, 0.85); border-color: rgba(255, 215, 121, 0.18); }
 /* Decorative shadow under the header, lying over the 3D scene so the bar reads as floating above it. */
 .theme-spirit > header::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 84px; pointer-events: none;
   background: linear-gradient(to bottom, rgba(6, 5, 20, 0.72), rgba(6, 5, 20, 0.28) 45%, rgba(6, 5, 20, 0)); }
@@ -42,7 +42,7 @@ html:has(body.theme-spirit) { scroll-behavior: smooth; }
 /* Hero: full-bleed art with the message over it. */
 /* The hero tucks up under the header (its top is hidden behind the bar, as if the scene continues above).
    --sp-tuck is the header height; the art is capped by viewport height so the CTA clears the fold on laptops. */
-.sp-hero { position: relative; overflow: hidden; --sp-tuck: 3.35rem; margin-top: calc(-1 * var(--sp-tuck)); }
+.sp-hero { position: relative; overflow: hidden; --sp-tuck: calc(var(--hdr-h) + 1px); margin-top: calc(-1 * var(--sp-tuck)); }
 .sp-art { position: relative; width: 100%; aspect-ratio: 3 / 2; max-height: min(560px, calc(48vh + var(--sp-tuck))); overflow: hidden; background: var(--sp-night); display: flex; justify-content: center; }
 .sp-art-glow { position: absolute; left: 50%; top: 51%; height: 52%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 214, 120, 0.42) 0%, rgba(255, 170, 60, 0.16) 38%, rgba(255, 170, 60, 0) 68%);
@@ -129,7 +129,6 @@ html:has(body.theme-spirit) { scroll-behavior: smooth; }
 .sp-explore { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.6rem; }
 
 @media (max-width: 640px) {
-  .sp-hero { --sp-tuck: 4.1rem; }
   .sp-art { aspect-ratio: 4 / 3; }
   .sp-hero-text { margin-top: -2.5rem; }
   .sp-hero h1 br { display: none; }
