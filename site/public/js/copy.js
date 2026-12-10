@@ -21,7 +21,12 @@
         var text = target.textContent.trim();
         var done = function (ok) {
           if (status) status.textContent = ok ? "Copied to clipboard." : "Copy failed: select the text and copy it by hand.";
+          // Visual feedback lives inside the button (icon swap), so nothing beside it moves.
+          btn.setAttribute("data-copy-state", ok ? "copied" : "failed");
+          clearTimeout(btn._copyTimer);
+          btn._copyTimer = setTimeout(function () { btn.removeAttribute("data-copy-state"); }, 2000);
         };
+        if (status) status.textContent = "";
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(target)); });
         } else {

@@ -18,11 +18,22 @@
 .theme-spirit :focus-visible { outline-color: var(--sp-gold); }
 .theme-spirit .muted { color: var(--sp-soft); }
 
+/* Smooth in-page jumps ("Send us your agent"), with room above the join box. */
+html:has(body.theme-spirit) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html:has(body.theme-spirit) { scroll-behavior: auto; } }
+.theme-spirit #join-heading { scroll-margin-top: calc(15vh + 1.8rem); }
+.theme-spirit #sp-deeper-title { scroll-margin-top: 12vh; }
+
 /* Shared chrome, recoloured. */
 .theme-spirit > header { background: rgba(12, 10, 34, 0.85); border-color: rgba(255, 215, 121, 0.18); position: relative; z-index: 2; }
 .theme-spirit > header a.text-ink { color: var(--sp-text); }
 .theme-spirit > header nav a { color: var(--sp-soft); text-decoration: none; }
 .theme-spirit > header nav a[aria-current="page"], .theme-spirit > header nav a:hover { color: var(--sp-gold); }
+.theme-spirit .nav-menu > summary { color: var(--sp-text); border-color: rgba(205, 198, 238, 0.4); }
+.theme-spirit .nav-menu[open] > summary { border-color: var(--sp-gold); color: var(--sp-gold); }
+.theme-spirit .nav-menu-panel { background: rgba(12, 10, 34, 0.97); border-color: rgba(255, 215, 121, 0.18); box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5); }
+.theme-spirit .nav-menu-panel a { color: var(--sp-soft); border-color: rgba(201, 179, 255, 0.12); }
+.theme-spirit .nav-menu-panel a[aria-current="page"], .theme-spirit .nav-menu-panel a:hover { color: var(--sp-gold); }
 .theme-spirit > footer { background: #08071a; border-color: rgba(255, 215, 121, 0.15); }
 
 /* Hero: full-bleed art with the message over it. */
@@ -76,7 +87,7 @@
 .theme-spirit .join-box [data-join-line] { background: rgba(8, 7, 26, 0.85) !important; color: #fff3cf; border-color: rgba(255, 215, 121, 0.4) !important;
   border-radius: 14px; padding: 1rem 1.1rem; text-align: left; font-size: 0.95rem; }
 .theme-spirit .join-box .flex { justify-content: center; }
-.theme-spirit .join-box .btn { border: 0; border-radius: 999px; padding: 0.6rem 1.4rem; color: #2a1600;
+.theme-spirit .join-box .btn { border: 0; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; padding: 0.6rem 1.4rem; color: #2a1600;
   background: radial-gradient(circle at 50% 30%, #fff2c7, var(--sp-gold) 45%, var(--sp-gold-2)); box-shadow: 0 0 22px rgba(255, 196, 80, 0.45); }
 .theme-spirit .join-box .mono { color: var(--sp-soft); }
 .sp-reassure { text-align: center; color: var(--sp-text); margin-top: 1rem; font-size: 1.05rem; }
