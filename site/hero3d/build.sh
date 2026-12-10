@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 TMP=$(mktemp -d)
-cp scene.js entry-scene.js "$TMP/"
+cp ./*.js "$TMP/"
 (cd "$TMP" && npm init -y >/dev/null && npm i --silent three@0.181.0 esbuild@0.25.0 \
   && npx esbuild entry-scene.js --bundle --minify --format=iife --target=es2019 --legal-comments=eof --outfile=out.js)
 cp "$TMP/out.js" ../public/js/hero3d-scene.js

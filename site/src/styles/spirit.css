@@ -39,11 +39,7 @@ html:has(body.theme-spirit) { scroll-behavior: smooth; }
 /* Hero: full-bleed art with the message over it. */
 .sp-hero { position: relative; overflow: hidden; }
 .sp-art { position: relative; width: 100%; aspect-ratio: 3 / 2; max-height: 560px; overflow: hidden; background: var(--sp-night); display: flex; justify-content: center; }
-.sp-art img { height: 100%; width: auto; max-width: 100%; aspect-ratio: 3 / 2; display: block; object-fit: cover; object-position: 50% 40%;
-  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 46%, #000 62%, transparent 100%);
-  mask-image: radial-gradient(ellipse 50% 50% at 50% 46%, #000 62%, transparent 100%);
-  transform-origin: 50% 44%; animation: sp-drift 18s ease-in-out infinite; }
-.sp-art-glow { position: absolute; left: 50%; top: 44%; height: 52%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+.sp-art-glow { position: absolute; left: 50%; top: 51%; height: 52%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 214, 120, 0.42) 0%, rgba(255, 170, 60, 0.16) 38%, rgba(255, 170, 60, 0) 68%);
   mix-blend-mode: screen; pointer-events: none; animation: sp-pulse 5.5s ease-in-out infinite; }
 .sp-art::after { content: ""; position: absolute; inset: auto 0 0 0; height: 28%;
@@ -51,15 +47,19 @@ html:has(body.theme-spirit) { scroll-behavior: smooth; }
 @keyframes sp-drift { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.035) translateY(-0.6%); } }
 @keyframes sp-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .sp-art img, .sp-art-glow { animation: none; }
+  .sp-art-glow { animation: none; }
 }
-/* 3D hero (public/js/hero3d.js): the canvas fades in over the webp only after its first frame.
-   Same edge mask as the image so it melts into the night background. */
-.sp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease;
+/* 3D hero (public/js/hero3d.js). Only the warm glow shows while the scene loads; the canvas then fades
+   in and the glow fades back. The still (no WebGL / no JS) is exported from the same scene. */
+.sp-canvas, .sp-still { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
   -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 46%, #000 60%, transparent 100%);
   mask-image: radial-gradient(ellipse 62% 60% at 50% 46%, #000 60%, transparent 100%); }
-.sp-art.is-3d .sp-canvas { opacity: 1; }
-.sp-art.is-3d img, .sp-art.is-3d .sp-art-glow { opacity: 0; transition: opacity 1.2s ease; }
+/* the still is a 3:2 frame of the scene; centre it at its own shape rather than cropping it */
+.sp-still { width: auto; max-width: 100%; aspect-ratio: 3 / 2; margin: 0 auto; }
+.sp-canvas, .sp-still-js { opacity: 0; transition: opacity 1.2s ease; }
+.sp-art.is-3d .sp-canvas, .sp-art.is-still .sp-still-js { opacity: 1; }
+.sp-art-glow { transition: opacity 1.4s ease; }
+.sp-art.is-3d .sp-art-glow, .sp-art.is-still .sp-art-glow { opacity: 0; animation: none; }
 .sp-hero-text { position: relative; z-index: 1; margin-top: -3.5rem; padding-bottom: 2rem; text-align: center; }
 .sp-kicker { font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sp-gold); margin: 0; font-weight: 600; }
 .sp-hero h1 { font-family: var(--sp-serif); font-weight: 500; font-size: clamp(2.4rem, 6.2vw, 4.6rem); line-height: 1.04; margin: 0.6rem 0 1rem;
@@ -125,7 +125,6 @@ html:has(body.theme-spirit) { scroll-behavior: smooth; }
 
 @media (max-width: 640px) {
   .sp-art { aspect-ratio: 4 / 3; }
-  .sp-art img { object-position: 50% 38%; }
   .sp-hero-text { margin-top: -2.5rem; }
   .sp-hero h1 br { display: none; }
 }

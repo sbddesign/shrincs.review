@@ -1,12 +1,13 @@
 // design/spirit-bomb-3d: the "many agents, one light" hero as a real 3D scene.
 // Seven equal-size medallions sit at different depths around a filament orb; violet→gold light
 // paths take indirect, curving routes into it. Perspective alone makes near medallions look bigger.
-// Loaded by /js/hero3d.js only when WebGL works, JS runs and reduced motion is off.
+// Loaded by /js/hero3d.js when WebGL works; with reduced motion it renders one still frame.
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, Group, Line,
   LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PerspectiveCamera, Points, PointsMaterial, Scene, SRGBColorSpace,
-  Sprite, SpriteMaterial, TubeGeometry, Vector3, WebGLRenderer,
+  SphereGeometry, Sprite, SpriteMaterial, TubeGeometry, Vector3, WebGLRenderer,
 } from "three";
+import { ROBOTS } from "./robots.js";
 
 const GOLD = new Color("#ffc35a");
 const GOLD_HI = new Color("#fff0c4");
@@ -113,7 +114,7 @@ const EMBLEMS = [
   },
 ];
 
-function medallionTexture(i) {
+function medallionTexture(i, set) {
   const size = 256, c = document.createElement("canvas");
   c.width = c.height = size;
   const g = c.getContext("2d");
@@ -129,7 +130,9 @@ function medallionTexture(i) {
   g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fillStyle = body; g.fill();
   // emblem, clipped to the disc
   g.save(); g.beginPath(); g.arc(0, 0, R * 0.92, 0, Math.PI * 2); g.clip();
-  EMBLEMS[i % EMBLEMS.length](g, R * 1.55);
+  g.save();
+  set[i % set.length](g, R * (set === EMBLEMS ? 1.55 : 2.05));
+  g.restore();
   g.restore();
   // rim: gold, brighter on the lower right where the orb light lands
   const rim = g.createLinearGradient(-R, -R, R, R);
@@ -146,6 +149,8 @@ function medallionTexture(i) {
 
 export function mount(host, opts = {}) {
   const small = opts.small ?? false;
+  let still = opts.still ?? false;
+  const emblemSet = opts.emblems === "classic" ? EMBLEMS : ROBOTS;
   const rand = rng(1729);
   const scene = new Scene();
   const camera = new PerspectiveCamera(38, 3 / 2, 0.1, 100);
@@ -183,7 +188,7 @@ export function mount(host, opts = {}) {
   }
   const fGeo = new BufferGeometry();
   fGeo.setAttribute("position", new BufferAttribute(new Float32Array(fPos), 3));
-  const fMat = new LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.42, blending: AdditiveBlending, depthWrite: false });
+  const fMat = new LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.75, blending: AdditiveBlending, depthWrite: false });
   const fil = new LineSegments(fGeo, fMat);
   orb.add(fil);
 
@@ -196,24 +201,31 @@ export function mount(host, opts = {}) {
   const dot = radialTexture([[0, "rgba(255,255,240,1)"], [0.25, "rgba(255,220,140,0.9)"], [1, "rgba(255,170,60,0)"]], 64);
   const nGeo = new BufferGeometry();
   nGeo.setAttribute("position", new BufferAttribute(nPos, 3));
-  const nodes = new Points(nGeo, new PointsMaterial({ size: 0.11, map: dot, color: GOLD_HI, transparent: true, blending: AdditiveBlending, depthWrite: false, sizeAttenuation: true }));
+  const nodes = new Points(nGeo, new PointsMaterial({ size: 0.16, map: dot, color: GOLD_HI, transparent: true, blending: AdditiveBlending, depthWrite: false, sizeAttenuation: true }));
   orb.add(nodes);
 
   const inner = new Sprite(new SpriteMaterial({ map: radialTexture([[0, "rgba(255,236,190,0.95)"], [0.35, "rgba(255,180,80,0.55)"], [0.7, "rgba(200,110,40,0.12)"], [1, "rgba(0,0,0,0)"]]), blending: AdditiveBlending, depthWrite: false, transparent: true }));
   inner.scale.setScalar(R * 2.3);
   const halo = new Sprite(new SpriteMaterial({ map: radialTexture([[0, "rgba(255,190,90,0.5)"], [0.4, "rgba(255,160,60,0.14)"], [1, "rgba(0,0,0,0)"]]), blending: AdditiveBlending, depthWrite: false, transparent: true }));
   halo.scale.setScalar(R * 5.2);
+  inner.material.depthTest = false;
+  halo.material.depthTest = false;
   orb.add(inner, halo);
+  // Depth-only occluder: hides the orb's far-side filaments and anything passing behind it,
+  // so light paths read as wrapping around a solid body instead of piercing it.
+  const occluder = new Mesh(new SphereGeometry(R * 0.985, 40, 20), new MeshBasicMaterial({ colorWrite: false }));
+  occluder.renderOrder = -1;
+  orb.add(occluder);
   world.add(orb);
 
   // ---- Medallions: identical size, placed at varied depth and height, asymmetric ----
   const MED = 1.0;
   const places = [
-    [-2.6, 1.45, -0.2], [-4.6, -0.2, -1.4], [-2.9, -1.0, 1.8], [1.2, -1.05, 1.9],
+    [-2.6, 1.45, -0.2], [-4.6, -0.2, -1.4], [-2.9, -1.0, 1.8], [1.6, -0.7, 1.9],
     [3.3, 0.85, -0.8], [3.0, -0.75, 1.5], [1.9, 1.9, -2.8],
   ];
   const meds = places.map((p, i) => {
-    const s = new Sprite(new SpriteMaterial({ map: medallionTexture(i), transparent: true, depthWrite: false }));
+    const s = new Sprite(new SpriteMaterial({ map: medallionTexture(i, emblemSet), transparent: true, depthWrite: false }));
     s.scale.setScalar(MED * 1.45); // texture has halo margin; the disc itself is MED wide
     s.position.set(...p);
     s.userData.base = new Vector3(...p);
@@ -224,31 +236,53 @@ export function mount(host, opts = {}) {
 
   // ---- Light paths: indirect curves from each medallion into the orb ----
   const paths = [];
-  const tubeMatGold = new MeshBasicMaterial({ color: GOLD, transparent: true, opacity: 0.55, blending: AdditiveBlending, depthWrite: false });
-  const tubeMatViolet = new MeshBasicMaterial({ color: VIOLET, transparent: true, opacity: 0.6, blending: AdditiveBlending, depthWrite: false });
+  const tubeMat = new MeshBasicMaterial({ vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false });
+  // brightness along a path: soft start at the medallion, full in flight, dissolving as it skims the orb
+  // fades by distance from the orb centre, so every path dissolves into the orb's glow as it reaches the surface
+  const near = (d) => { const x = Math.min(1, Math.max(0, (d - R * 1.02) / (R * 0.5))); return x * x * (3 - 2 * x); };
+  const fadeAt = (u, d) => Math.min(1, u / 0.06) * near(d);
   meds.forEach((m, i) => {
     const routes = i % 3 === 0 && !small ? 2 : 1;
     for (let r = 0; r < routes; r++) {
       const from = m.userData.base.clone();
-      // inward spiral: sweep 0.5-1.1 turns around the orb, flattening into the orbit plane, some passing behind
+      // inward spiral in (roughly) the orbit plane; it arrives tangent to the orb at its equator,
+      // then hugs the surface for a short arc and fades there, absorbed rather than stopping dead
       const a0 = Math.atan2(from.z, from.x), r0 = Math.hypot(from.x, from.z);
       const dir = (i + r) % 2 ? 1 : -1;
       const turns = (0.35 + rand() * 0.45) * Math.PI * 2 * dir;
       const lift = (rand() - 0.5) * 0.5;
+      const skim = R * 1.03;
       const pts = [];
       const N = 9;
       for (let k = 0; k <= N; k++) {
         const t = k / N;
-        const ease = 1 - Math.pow(1 - t, 1.6);
+        const ease = 1 - Math.pow(1 - t, 2);
         const ang = a0 + turns * ease;
-        const rad = r0 + (R * 0.98 - r0) * ease + Math.sin(t * Math.PI) * (0.6 + r * 0.5);
-        const y = from.y * (1 - t) * (1 - t) + lift * Math.sin(t * Math.PI) * (1 - t) + (t === 1 ? 0 : 0);
+        const rad = r0 + (skim - r0) * ease + Math.sin(t * Math.PI) * (0.6 + r * 0.5);
+        const y = from.y * (1 - t) * (1 - t) + lift * Math.sin(t * Math.PI) * (1 - t);
         pts.push(new Vector3(Math.cos(ang) * rad, y, Math.sin(ang) * rad));
       }
-      const curve = new CatmullRomCurve3(pts, false, "centripetal");
-      const mat = (i + r) % 3 === 0 ? tubeMatGold : tubeMatViolet;
-      world.add(new Mesh(new TubeGeometry(curve, small ? 90 : 160, 0.008 + rand() * 0.006, 4, false), mat));
-      paths.push({ curve, speed: 0.05 + rand() * 0.05, offset: rand() });
+      const aEnd = a0 + turns;
+      const tail = [];
+      for (let k = 1; k <= 5; k++) {
+        const ang = aEnd + dir * k * 0.17;
+        tail.push(new Vector3(Math.cos(ang) * skim, 0, Math.sin(ang) * skim));
+      }
+      const poly = (ps) => ps.reduce((acc, p, k) => (k ? acc + p.distanceTo(ps[k - 1]) : 0), 0);
+      const uTail = poly(pts) / (poly(pts) + poly([pts[pts.length - 1], ...tail]));
+      const curve = new CatmullRomCurve3([...pts, ...tail], false, "centripetal");
+      const base = (i + r) % 3 === 0 ? GOLD.clone().multiplyScalar(0.6) : VIOLET.clone().multiplyScalar(0.62);
+      const segs = small ? 90 : 170, radial = 4;
+      const geo = new TubeGeometry(curve, segs, 0.008 + rand() * 0.006, radial, false);
+      const col = new Float32Array(geo.attributes.position.count * 3);
+      for (let v = 0; v < geo.attributes.position.count; v++) {
+        const pa = geo.attributes.position;
+        const f = fadeAt(Math.floor(v / (radial + 1)) / segs, Math.hypot(pa.getX(v), pa.getY(v), pa.getZ(v)));
+        col[v * 3] = base.r * f; col[v * 3 + 1] = base.g * f; col[v * 3 + 2] = base.b * f;
+      }
+      geo.setAttribute("color", new BufferAttribute(col, 3));
+      world.add(new Mesh(geo, tubeMat));
+      paths.push({ curve, uTail, speed: 0.05 + rand() * 0.05, offset: rand() });
     }
   });
   // a few long ellipses that read as orbits, like in the painting
@@ -266,8 +300,10 @@ export function mount(host, opts = {}) {
   const sparkCount = paths.length * perPath;
   const sPos = new Float32Array(sparkCount * 3);
   const sGeo = new BufferGeometry();
+  const sCol = new Float32Array(sparkCount * 3);
   sGeo.setAttribute("position", new BufferAttribute(sPos, 3));
-  const sparks = new Points(sGeo, new PointsMaterial({ size: 0.13, map: dot, color: GOLD_HI, transparent: true, blending: AdditiveBlending, depthWrite: false }));
+  sGeo.setAttribute("color", new BufferAttribute(sCol, 3));
+  const sparks = new Points(sGeo, new PointsMaterial({ size: 0.13, map: dot, vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false }));
   world.add(sparks);
 
   // sparse dust
@@ -300,12 +336,8 @@ export function mount(host, opts = {}) {
   ro.observe(host);
   resize();
 
-  let running = true, raf = 0, last = performance.now(), t = 0;
-  function frame(now) {
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    t += dt;
+  let running = false, raf = 0, last = performance.now(), t = 6;
+  function draw() {
     pointer.x += (pointer.tx - pointer.x) * 0.04;
     pointer.y += (pointer.ty - pointer.y) * 0.04;
     const d = camera.userData.dist || 9.2;
@@ -330,20 +362,37 @@ export function mount(host, opts = {}) {
       for (let j = 0; j < perPath; j++) {
         const u = (p.offset + j / perPath + t * p.speed) % 1;
         const pt = p.curve.getPointAt(u);
+        const f = fadeAt(u, pt.length());
+        sCol[k] = GOLD_HI.r * f; sCol[k + 1] = GOLD_HI.g * f; sCol[k + 2] = GOLD_HI.b * f;
         sPos[k++] = pt.x; sPos[k++] = pt.y; sPos[k++] = pt.z;
       }
     }
     sGeo.attributes.position.needsUpdate = true;
+    sGeo.attributes.color.needsUpdate = true;
     renderer.render(scene, camera);
   }
-  function start() { if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    t += Math.min(0.05, (now - last) / 1000);
+    last = now;
+    draw();
+  }
+  function start() { if (!running && !still) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } }
   function stop() { running = false; cancelAnimationFrame(raf); }
-  raf = requestAnimationFrame(frame);
+  function freeze() { stop(); still = true; pointer.x = pointer.tx = pointer.y = pointer.ty = 0; draw(); }
 
-  // only animate while visible
-  const io = new IntersectionObserver(([e]) => (e.isIntersecting && !document.hidden ? start() : stop()));
-  io.observe(host);
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+  if (still) {
+    window.removeEventListener("pointermove", onMove);
+    ro.disconnect();
+    new ResizeObserver(() => { resize(); draw(); }).observe(host);
+    draw();
+  } else {
+    start();
+    // only animate while visible
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting && !document.hidden ? start() : stop()));
+    io.observe(host);
+    document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+  }
 
-  return { canvas, stop, renderOnce: () => renderer.render(scene, camera) };
+  return { canvas, stop, freeze };
 }
