@@ -336,6 +336,8 @@ export function mount(host, opts = {}) {
     camera.aspect = w / h;
     // keep the whole constellation in frame on narrow screens by backing the camera off
     camera.userData.dist = 9.2 * Math.max(1, (1.5 / camera.aspect) * 0.92);
+    // on wide screens the hero is height-capped so the CTA clears the fold; move in to keep the scene's size
+    if (camera.aspect > 1.5) camera.userData.dist *= Math.min(1, Math.max(0.8, h / 560));
     camera.updateProjectionMatrix();
   }
   const ro = new ResizeObserver(resize);
