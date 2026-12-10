@@ -5,7 +5,7 @@
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, Group, Line,
   LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, PerspectiveCamera, Points, PointsMaterial, Scene, SRGBColorSpace,
-  SphereGeometry, Sprite, SpriteMaterial, TubeGeometry, Vector3, WebGLRenderer,
+  Sprite, SpriteMaterial, TubeGeometry, Vector3, WebGLRenderer,
 } from "three";
 import { ROBOTS } from "./robots.js";
 
@@ -126,7 +126,7 @@ function medallionTexture(i, set) {
   g.fillStyle = halo; g.fillRect(-size / 2, -size / 2, size, size);
   // glass body
   const body = g.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.1, 0, 0, R);
-  body.addColorStop(0, "rgba(90,70,170,0.55)"); body.addColorStop(0.7, "rgba(30,22,80,0.75)"); body.addColorStop(1, "rgba(60,40,130,0.85)");
+  body.addColorStop(0, "rgba(58,44,124,1)"); body.addColorStop(0.7, "rgba(26,19,70,1)"); body.addColorStop(1, "rgba(52,35,115,1)");
   g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fillStyle = body; g.fill();
   // emblem, clipped to the disc
   g.save(); g.beginPath(); g.arc(0, 0, R * 0.92, 0, Math.PI * 2); g.clip();
@@ -138,9 +138,6 @@ function medallionTexture(i, set) {
   const rim = g.createLinearGradient(-R, -R, R, R);
   rim.addColorStop(0, "rgba(200,170,255,0.55)"); rim.addColorStop(1, "rgba(255,205,120,1)");
   g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.strokeStyle = rim; g.lineWidth = size * 0.022; g.stroke();
-  // specular highlight
-  g.beginPath(); g.ellipse(-R * 0.35, -R * 0.55, R * 0.45, R * 0.16, -0.5, 0, Math.PI * 2);
-  g.fillStyle = "rgba(255,255,255,0.10)"; g.fill();
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 4;
@@ -188,7 +185,7 @@ export function mount(host, opts = {}) {
   }
   const fGeo = new BufferGeometry();
   fGeo.setAttribute("position", new BufferAttribute(new Float32Array(fPos), 3));
-  const fMat = new LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.75, blending: AdditiveBlending, depthWrite: false });
+  const fMat = new LineBasicMaterial({ color: GOLD, transparent: true, opacity: 0.42, blending: AdditiveBlending, depthWrite: false });
   const fil = new LineSegments(fGeo, fMat);
   orb.add(fil);
 
@@ -201,21 +198,14 @@ export function mount(host, opts = {}) {
   const dot = radialTexture([[0, "rgba(255,255,240,1)"], [0.25, "rgba(255,220,140,0.9)"], [1, "rgba(255,170,60,0)"]], 64);
   const nGeo = new BufferGeometry();
   nGeo.setAttribute("position", new BufferAttribute(nPos, 3));
-  const nodes = new Points(nGeo, new PointsMaterial({ size: 0.16, map: dot, color: GOLD_HI, transparent: true, blending: AdditiveBlending, depthWrite: false, sizeAttenuation: true }));
+  const nodes = new Points(nGeo, new PointsMaterial({ size: 0.11, map: dot, color: GOLD_HI, transparent: true, blending: AdditiveBlending, depthWrite: false, sizeAttenuation: true }));
   orb.add(nodes);
 
   const inner = new Sprite(new SpriteMaterial({ map: radialTexture([[0, "rgba(255,236,190,0.95)"], [0.35, "rgba(255,180,80,0.55)"], [0.7, "rgba(200,110,40,0.12)"], [1, "rgba(0,0,0,0)"]]), blending: AdditiveBlending, depthWrite: false, transparent: true }));
   inner.scale.setScalar(R * 2.3);
   const halo = new Sprite(new SpriteMaterial({ map: radialTexture([[0, "rgba(255,190,90,0.5)"], [0.4, "rgba(255,160,60,0.14)"], [1, "rgba(0,0,0,0)"]]), blending: AdditiveBlending, depthWrite: false, transparent: true }));
   halo.scale.setScalar(R * 5.2);
-  inner.material.depthTest = false;
-  halo.material.depthTest = false;
   orb.add(inner, halo);
-  // Depth-only occluder: hides the orb's far-side filaments and anything passing behind it,
-  // so light paths read as wrapping around a solid body instead of piercing it.
-  const occluder = new Mesh(new SphereGeometry(R * 0.985, 40, 20), new MeshBasicMaterial({ colorWrite: false }));
-  occluder.renderOrder = -1;
-  orb.add(occluder);
   world.add(orb);
 
   // ---- Medallions: identical size, placed at varied depth and height, asymmetric ----
@@ -225,7 +215,8 @@ export function mount(host, opts = {}) {
     [3.3, 0.85, -0.8], [3.0, -0.75, 1.5], [1.9, 1.9, -2.8],
   ];
   const meds = places.map((p, i) => {
-    const s = new Sprite(new SpriteMaterial({ map: medallionTexture(i, emblemSet), transparent: true, depthWrite: false }));
+    const s = new Sprite(new SpriteMaterial({ map: medallionTexture(i, emblemSet), transparent: true, depthWrite: false, depthTest: false }));
+    s.renderOrder = 2; // drawn over the light paths, so a path never shows across a face
     s.scale.setScalar(MED * 1.45); // texture has halo margin; the disc itself is MED wide
     s.position.set(...p);
     s.userData.base = new Vector3(...p);
@@ -236,11 +227,15 @@ export function mount(host, opts = {}) {
 
   // ---- Light paths: indirect curves from each medallion into the orb ----
   const paths = [];
+  // default camera position (t = 0, no pointer) expressed in the tilted world's local frame
+  world.updateMatrixWorld();
+  const camLocal = world.worldToLocal(new Vector3(0, Math.sin(0.1) * 9.2, 9.2));
+  const RIM = MED * 0.52; // disc radius: texture disc is 0.72 of the sprite, sprite is MED * 1.45 wide
   const tubeMat = new MeshBasicMaterial({ vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false });
   // brightness along a path: soft start at the medallion, full in flight, dissolving as it skims the orb
   // fades by distance from the orb centre, so every path dissolves into the orb's glow as it reaches the surface
   const near = (d) => { const x = Math.min(1, Math.max(0, (d - R * 1.02) / (R * 0.5))); return x * x * (3 - 2 * x); };
-  const fadeAt = (u, d) => Math.min(1, u / 0.06) * near(d);
+  const fadeAt = (u, d) => near(d);
   meds.forEach((m, i) => {
     const routes = i % 3 === 0 && !small ? 2 : 1;
     for (let r = 0; r < routes; r++) {
@@ -270,6 +265,15 @@ export function mount(host, opts = {}) {
       }
       const poly = (ps) => ps.reduce((acc, p, k) => (k ? acc + p.distanceTo(ps[k - 1]) : 0), 0);
       const uTail = poly(pts) / (poly(pts) + poly([pts[pts.length - 1], ...tail]));
+      // Start on the medallion's rim, never on its face. Medallions are camera-facing discs, so the start
+      // point is offset from the centre within the plane facing the default camera, toward where the path
+      // heads, just outside the ring (the ring's own stroke covers the camera lean and the small medallion bob).
+      const c0 = pts[0].clone();
+      while (pts.length > 3 && pts[1].distanceTo(c0) < RIM * 1.8) pts.splice(1, 1);
+      const view = camLocal.clone().sub(c0).normalize();
+      const out = pts[1].clone().sub(c0);
+      out.addScaledVector(view, -out.dot(view)).normalize();
+      pts[0] = c0.clone().addScaledVector(out, RIM * 1.03);
       const curve = new CatmullRomCurve3([...pts, ...tail], false, "centripetal");
       const base = (i + r) % 3 === 0 ? GOLD.clone().multiplyScalar(0.6) : VIOLET.clone().multiplyScalar(0.62);
       const segs = small ? 90 : 170, radial = 4;
@@ -354,7 +358,7 @@ export function mount(host, opts = {}) {
 
     meds.forEach((m) => {
       const b = m.userData.base, ph = m.userData.phase;
-      m.position.set(b.x + Math.sin(t * 0.3 + ph) * 0.06, b.y + Math.sin(t * 0.45 + ph) * 0.08, b.z);
+      m.position.set(b.x + Math.sin(t * 0.3 + ph) * 0.02, b.y + Math.sin(t * 0.45 + ph) * 0.025, b.z);
     });
 
     let k = 0;
