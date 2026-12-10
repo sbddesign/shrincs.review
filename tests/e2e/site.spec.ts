@@ -55,6 +55,33 @@ test("copy button is progressive enhancement", async ({ page, context, javaScrip
   expect(clip).toContain("protocol-v0.1.0/protocol/protocol.txt");
 });
 
+test("a failed copy shows a visible state without moving the layout", async ({ page, javaScriptEnabled }) => {
+  test.skip(!javaScriptEnabled, "copy button needs JS");
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("denied")) } });
+    document.execCommand = () => false;
+  });
+  await page.goto("/");
+  const btn = page.locator("button[data-copy-target='join-line']");
+  await expect(btn).toBeVisible();
+  await btn.scrollIntoViewIfNeeded(); // boxes are viewport-relative; measure at the scroll position the click uses
+  const before = await btn.boundingBox();
+  const lineBefore = await page.locator("[data-join-line]").boundingBox();
+  await btn.click();
+  await expect(btn).toHaveAttribute("data-copy-state", "failed");
+  await expect(btn.locator(".label-fail")).toBeVisible();
+  await expect(btn.locator(".label-idle")).toBeHidden();
+  await expect(btn.locator(".icon-fail")).toHaveCSS("opacity", "1");
+  // The failed look must beat any themed button fill (the home page's gold pill is unlayered).
+  await expect(btn).toHaveCSS("background-image", "none");
+  await expect(btn).toHaveCSS("color", "rgb(255, 163, 163)");
+  await expect(page.locator("#join-copy-status")).toHaveText("Copy failed: select the text and copy it by hand.");
+  expect(await btn.boundingBox()).toEqual(before);
+  expect(await page.locator("[data-join-line]").boundingBox()).toEqual(lineBefore);
+  await page.waitForTimeout(2300);
+  await expect(btn).toHaveAttribute("data-copy-state", "failed");
+});
+
 test("intake items never appear on the homepage but do on /findings, /activity and their own page", async ({ page }) => {
   await page.goto("/");
   expect(await page.content()).not.toContain("FND-000090");

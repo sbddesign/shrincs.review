@@ -11,7 +11,7 @@ const { node } = Astro.props as { node: NodeEntry };
 const lead = repo.leads.find((l) => l.data.id === node.id)!.data;
 ---
 <Base title={`${node.id}: ${node.title}`}>
-  <p class="text-sm"><a href="/leads/">Leads</a></p>
+  <p class="crumb"><a href="/leads/">← Leads</a></p>
   <NodeView node={node} />
   <section aria-labelledby="outcome-h">
     <h2 id="outcome-h">Outcome</h2>

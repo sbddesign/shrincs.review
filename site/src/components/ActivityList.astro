@@ -1,4 +1,5 @@
 ---
+import "../styles/pages-b.css";
 import Ref from "./Ref.astro";
 import SnapshotNote from "./SnapshotNote.astro";
 import { OBJECT_TYPES, personHref, type ActivityItem } from "../lib/data.ts";
@@ -6,17 +7,18 @@ import { OBJECT_TYPES, personHref, type ActivityItem } from "../lib/data.ts";
 interface Props { items: ActivityItem[]; type?: string }
 const { items, type } = Astro.props;
 ---
-<p class="max-w-3xl">Every state change, newest first: task-API audit entries, new finding pull requests, and records merged into the repo.
+<p class="lede">Every state change, newest first: task-API audit entries, new finding pull requests, and records merged into the repo.
   Refutations, withdrawals, expiries and failures are shown exactly like acceptances.</p>
+<hr class="glow-rule" />
 <SnapshotNote />
 <nav aria-labelledby="act-filter" class="facet card text-sm my-3">
   <h2 id="act-filter" class="mt-0 text-base">Filter by object type</h2>
   <p class="m-0"><a href="/activity/" aria-current={!type ? "page" : undefined}>Everything</a>{Object.entries(OBJECT_TYPES).map(([k, label]) => <> · <a href={`/activity/${k}/`} aria-current={type === k ? "page" : undefined}>{label}</a></>)}</p>
   <p class="m-0">Atom feeds: <a href="/activity.xml">everything</a>{Object.entries(OBJECT_TYPES).map(([k, label]) => <> · <a href={`/activity/${k}.xml`}>{label.toLowerCase()}</a></>)}</p>
 </nav>
-<p class="text-sm" data-activity-count><strong>{items.length}</strong> event{items.length === 1 ? "" : "s"}. Counts: audit entries in the API snapshot, intake items, and one event per merged record.</p>
+<p class="count-line" data-activity-count><strong>{items.length}</strong> event{items.length === 1 ? "" : "s"}. Counts: audit entries in the API snapshot, intake items, and one event per merged record.</p>
 {items.length === 0 ? <p class="muted">No activity yet.</p> : (
-  <div class="overflow-x-auto">
+  <div class="table-panel">
     <table>
       <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Object</th><th scope="col">Detail</th></tr></thead>
       <tbody>

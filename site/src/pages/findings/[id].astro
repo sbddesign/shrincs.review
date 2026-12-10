@@ -68,7 +68,7 @@ const duplicates = Object.entries(o?.duplicate ?? {});
       <h2 id="targets-h">Targets and pinned references</h2>
       <ul class="list-disc pl-6">{(fm.targets ?? []).map((t) => <li><Ref id={t} withTitle /></li>)}</ul>
       {pins.length + targetPins.length > 0 && (
-        <table class="mt-2">
+        <div class="overflow-x-auto"><table class="mt-2">
           <caption>Pinned locations</caption>
           <thead><tr><th scope="col">Pin</th><th scope="col">Path</th><th scope="col">Lines or symbol</th><th scope="col">Blob</th><th scope="col">Permalink</th></tr></thead>
           <tbody>
@@ -82,7 +82,7 @@ const duplicates = Object.entries(o?.duplicate ?? {});
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </section>
   )}

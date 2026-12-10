@@ -35,6 +35,13 @@ const matrix: [string, string, string, string][] = [
     </ul>
     <p class="text-sm muted">Limits are policy <code>{policy.quotes.version}</code> and checked by CI.</p>
   </section>
+  <section aria-labelledby="ship-h">
+    <h2 id="ship-h">Shipped with this site</h2>
+    <p class="max-w-3xl">The site serves one piece of third-party code, unmodified and under its own license. Details are in <code>baseline/THIRD_PARTY.md</code>.</p>
+    <ul class="list-disc pl-6 max-w-3xl">
+      <li><strong>three.js 0.181.0</strong>: MIT, Copyright © 2010-2025 three.js authors. It draws the home page's 3D hero. The exact version and its integrity hash are pinned in <code>bun.lock</code>, and the site build bundles it; no copy is committed.</li>
+    </ul>
+  </section>
   <section aria-labelledby="mx-h">
     <h2 id="mx-h">Baseline license matrix</h2>
     <p class="text-sm muted">Not legal advice. Keys are the pin keys on the <a href="/baseline/">baseline page</a>.</p>

@@ -1,6 +1,7 @@
 # Third-party material: attribution and license record
 
 Everything in this repository is MIT-licensed project work (C2, C10, REQ-1319). **Nothing upstream is vendored.**
+Third-party code the built site serves comes from pinned npm packages; see "Shipped in the site" below.
 Every SHRINCS-related artifact below is *linked and pinned* by full commit hash in `baseline/R0/`. No upstream
 files, generated `V-up` test-vector rows, PDFs, proofs or images are committed to git (C17, REQ-314, REQ-334).
 Upstream code runs only inside isolated, no-network CI runners at build time.
@@ -87,6 +88,15 @@ Lean code is referenced by imported identifier only and never pasted or adapted.
 
 Standards and papers (FIPS 180-4, FIPS 205, RFC 2104, RFC 8017, RFC 8391, RFC 8554, ePrint papers) are cited by
 link only.
+
+## Shipped in the site
+
+The built site serves this third-party code. It comes from an exact-pinned npm package recorded in `bun.lock` with
+its integrity hash, is used unmodified under its own license, and is emitted into `site/dist` by the site build.
+
+| Asset | Version | License | How it is shipped |
+|---|---|---|---|
+| three.js (`three`) | 0.181.0 | MIT, Copyright © 2010-2025 three.js authors | Dependency of `site` (`site/package.json`, pinned in `bun.lock`). Vite bundles it from `site/src/hero3d/` into a separate chunk under `/_astro/`, which keeps the MIT notice. Nothing is committed. |
 
 ## Platform dependencies
 
