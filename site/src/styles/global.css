@@ -168,3 +168,100 @@ body > header nav a { color: var(--color-muted); text-decoration: none; }
 body > header nav a[aria-current="page"], body > header nav a:hover { color: var(--color-gold); }
 body > header .nav-menu[open] > summary { border-color: var(--color-gold); color: var(--color-gold); }
 body > footer { background: var(--color-deep); border-color: rgba(255, 215, 121, 0.15); }
+
+/* ==========================================================================================================
+   WAR ROOM variation. Same palette (night violet + warm gold); techno-military type; tactical panels.
+   Red (--color-alert) is rationed to ~1-2% of the surface: status ticks, threat markers, single hairlines.
+   Never a large fill, never body text. Unlayered so it overrides the spirit rules above and in spirit.css.
+   Fonts: self-hosted OFL woff2 (Fontsource builds), licences in public/fonts/OFL-*.txt.
+   ========================================================================================================== */
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/chakra-petch-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/chakra-petch-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/chakra-petch-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2"); }
+
+:root, body.theme-spirit {
+  --font-display: "Chakra Petch", "Eurostile", "Bank Gothic", ui-sans-serif, system-ui, sans-serif;
+  --font-hud: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: var(--font-hud);
+  --font-serif: var(--font-display);   /* old token name kept so existing rules pick up the new face */
+  --sp-serif: var(--font-display);     /* home page (spirit.css) */
+  --color-alert: #ff5a4f;              /* 5.6:1 on night; markers only */
+  --color-alert-dim: rgba(255, 90, 79, 0.55);
+  --hud: rgba(255, 215, 121, 0.75);    /* bracket colour */
+  --cut: 14px;                         /* clipped-corner size */
+}
+
+/* Hairline tactical grid over the night background. */
+body { background:
+  linear-gradient(rgba(185, 163, 255, 0.045) 1px, transparent 1px) 0 0 / 48px 48px,
+  linear-gradient(90deg, rgba(185, 163, 255, 0.045) 1px, transparent 1px) 0 0 / 48px 48px,
+  radial-gradient(90rem 40rem at 50% -12rem, rgba(76, 56, 180, 0.32), rgba(12, 10, 34, 0) 70%) no-repeat,
+  var(--color-paper); }
+
+/* Type: condensed techno sans for display, mono for every label, counter, id and kicker. */
+h1, h2, .theme-spirit h2, .sp-hero h1 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+h1 { line-height: 1.05; text-shadow: 0 0 22px rgba(255, 199, 90, 0.18); }
+h2 { letter-spacing: 0.05em; }
+h3, .theme-spirit h3 { font-family: var(--font-hud); font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.12em; }
+.kicker, .sp-kicker, caption, th, .tag, dt, .sp-label, .count-line, .crumb { font-family: var(--font-hud); }
+th { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; }
+.kicker, .sp-kicker { letter-spacing: 0.22em; text-transform: uppercase; }
+/* Status tick: a short red bar before every kicker. */
+.kicker::before, .sp-kicker::before { content: ""; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.6em; vertical-align: 0.05em;
+  background: var(--color-alert); box-shadow: 0 0 8px rgba(255, 90, 79, 0.6); }
+
+/* Header: a red "live" tick before the wordmark, gold hairline under the bar. */
+body > header a.text-ink { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+body > header a.text-ink::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 0.55rem; vertical-align: 0.12em;
+  background: var(--color-alert); box-shadow: 0 0 6px var(--color-alert); animation: wr-blink 2.4s steps(2, jump-none) infinite; }
+body > header nav a { font-family: var(--font-hud); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+body > header .nav-menu > summary { font-family: var(--font-hud); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.82rem; border-radius: 2px; }
+@keyframes wr-blink { 0%, 70% { opacity: 1; } 71%, 100% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { body > header a.text-ink::before { animation: none; } }
+
+/* Tactical panels: clipped corners + gold HUD brackets on the two square corners. */
+.card, .join-box, .theme-spirit .join-box, .sp-counters li, .sp-deeper-grid > div {
+  border-radius: 0; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  box-shadow: none; }
+.card, .sp-counters li {
+  background:
+    linear-gradient(var(--hud), var(--hud)) top left / 16px 1px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) top left / 1px 16px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 16px 1px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 1px 16px no-repeat,
+    linear-gradient(180deg, rgba(56, 44, 140, 0.38), rgba(23, 19, 63, 0.82)); }
+.join-box, .theme-spirit .join-box {
+  background:
+    linear-gradient(var(--hud), var(--hud)) top left / 22px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) top left / 2px 22px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 22px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 2px 22px no-repeat,
+    radial-gradient(120% 140% at 50% 0%, rgba(255, 199, 90, 0.14), rgba(42, 34, 104, 0.55) 55%, rgba(12, 10, 34, 0.92)); }
+.join-box h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+.join-box [data-join-line], .theme-spirit .join-box [data-join-line] { border-radius: 0 !important; border-left: 3px solid var(--color-gold) !important; }
+.panel, .table-panel, .rows, .facet, pre, .prose-ugc pre, :not(pre) > code, input, select, textarea { border-radius: 2px; }
+thead th:first-child, thead th:last-child { border-radius: 0; }
+/* One red hairline at the top of each table: the only red in a data block. */
+table { border-top: 1px solid var(--color-alert-dim); }
+
+/* Controls: square, uppercase, tracked. Focus rings are not clipped (no clip-path on focusables). */
+.btn, .sp-btn, .theme-spirit .join-box .btn { border-radius: 2px; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+.btn-ghost, .sp-ghost { border-radius: 2px; font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; }
+.facet a { border-radius: 2px; font-family: var(--font-hud); font-size: 0.8rem; }
+.tag { border-radius: 1px; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Counters: mono digits in a square reticle. */
+.sp-n { font-family: var(--font-hud); font-weight: 600; border-radius: 0; font-size: 2.2rem; letter-spacing: -0.02em;
+  background: radial-gradient(circle, rgba(255, 215, 121, 0.22), rgba(255, 215, 121, 0) 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 215, 121, 0.35); }
+.sp-label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.82rem; }
+.count-line > strong:first-child { font-family: var(--font-hud); }
+
+/* Gold rule becomes a tactical divider with a red centre tick. */
+.glow-rule { position: relative; overflow: visible; }
+.glow-rule::after { content: ""; position: absolute; left: 50%; top: -2px; width: 18px; height: 5px; transform: translateX(-50%); background: var(--color-alert); }
+
+/* 404 orb: a target reticle instead of a soft ball. */
+.notfound-orb { border-radius: 50%; outline: 1px solid rgba(255, 215, 121, 0.35); outline-offset: 14px; }
