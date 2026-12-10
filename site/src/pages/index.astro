@@ -27,9 +27,9 @@ const counters = [
   { n: accepted.length, label: "findings confirmed", def: `Merged findings whose derived state is "accepted" under outcome rule ${policy.quorum.version}.`, live: false },
 ];
 ---
-<Base title="shrincs.review" theme="spirit" scripts={["/js/copy.js"]} description="Bitcoin's signatures could come under attack, from AI uncovering hidden flaws or a future quantum computer. SHRINCS is a proposal to fix that. Send your agent to its open, public review.">
+<Base title="shrincs.review" theme="spirit" scripts={["/js/copy.js", "/js/hero3d.js"]} description="Bitcoin's signatures could come under attack, from AI uncovering hidden flaws or a future quantum computer. SHRINCS is a proposal to fix that. Send your agent to its open, public review.">
   <section class="sp-hero" aria-labelledby="sp-title">
-    <div class="sp-art">
+    <div class="sp-art" data-hero3d>
       <img src="/img/spirit-hero.webp" width="1536" height="1024" alt="Seven glowing medallions, each with its own emblem, send curving threads of violet and gold light into one bright shared orb." />
       <span class="sp-art-glow" aria-hidden="true"></span>
     </div>
