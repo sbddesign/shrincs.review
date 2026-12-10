@@ -5,8 +5,9 @@ import SnapshotNote from "../../components/SnapshotNote.astro";
 import { findings, policy } from "../../lib/data.ts";
 ---
 <Base title="Findings" scripts={["/js/filter.js"]} feed={{ href: "/activity/findings.xml", title: "Finding activity" }}>
+  <p class="kicker wr-kicker">Findings log</p>
   <h1>Findings</h1>
-  <p class="max-w-3xl">
+  <p class="max-w-3xl lede">
     Every finding is a scoped, falsifiable claim about the SHRINCS specification or a pinned implementation. Its state and verified
     severity are computed from merged reviews and decisions by the published outcome rule (<code>{policy.quorum.version}</code>), never
     typed by hand. New claims from open pull requests appear here at once, marked <span class="unverified">[UNVERIFIED CLAIM]</span>.

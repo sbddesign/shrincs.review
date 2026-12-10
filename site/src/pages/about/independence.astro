@@ -6,6 +6,7 @@ import { config } from "../../lib/config.ts";
 const conflicts = repo.governance.conflicts;
 ---
 <Base title="Independence and conflicts">
+  <p class="kicker wr-kicker">No hidden allegiances</p>
   <h1>Independence and conflicts</h1>
   <section aria-labelledby="sp-h">
     <h2 id="sp-h">Sponsorship</h2>
@@ -29,12 +30,12 @@ const conflicts = repo.governance.conflicts;
     <h2 id="reg-h">Conflicts register</h2>
     <p class="text-sm"><strong>{conflicts.length}</strong> entr{conflicts.length === 1 ? "y" : "ies"}. Counts: entries in <code>governance/conflicts.yaml</code>.</p>
     {conflicts.length === 0 ? <p class="muted">The register is empty.</p> : (
-      <table data-conflicts>
+      <div class="overflow-x-auto"><table data-conflicts>
         <thead><tr><th scope="col">Person</th><th scope="col">Relationship</th><th scope="col">Source</th><th scope="col">Recorded</th></tr></thead>
         <tbody>{conflicts.map((c) => (
           <tr><td>{typeof c.id === "number" ? <Person id={c.id} /> : c.login ?? c.name ?? "—"}</td><td>{c.relationship}</td><td>{String(c.source ?? "").startsWith("https://") ? <a href={String(c.source)} rel="ugc nofollow noopener">source</a> : String(c.source ?? "")}</td><td>{c.date}</td></tr>
         ))}</tbody>
-      </table>
+      </table></div>
     )}
   </section>
 </Base>

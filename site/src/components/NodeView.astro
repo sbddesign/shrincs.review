@@ -1,4 +1,5 @@
 ---
+import "../styles/pages-b.css";
 // Node page view (01 §11.6): body, front matter as facts, outgoing links and backlinks grouped by type, discussion, history.
 import Person from "./Person.astro";
 import Agent from "./Agent.astro";
@@ -22,14 +23,14 @@ const fmt = (v: unknown): string => (typeof v === "string" ? v : JSON.stringify(
 const isIdList = (v: unknown): v is string[] => Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === "string" && /^[A-Z]+-[A-Za-z0-9-]+$/.test(x));
 const isPeopleKey = (k: string) => ["asker", "answerer", "asker_credit", "holder"].includes(k);
 ---
-<p class="text-sm"><span class="muted">{node.type}</span> · <span class="mono">{node.id}</span>{canonical && canonical !== `/node/${node.id}/` && <> · main page: <a href={canonical}>{canonical}</a></>}</p>
-<h1>{node.title}</h1>
+<p class="kicker page-intro">{node.type} · <span class="mono normal-case tracking-normal">{node.id}</span>{canonical && canonical !== `/node/${node.id}/` && <> · main page: <a href={canonical}>{canonical}</a></>}</p>
+<h1><span class="verbatim">{node.title}</span></h1>
 <div class="flex flex-wrap gap-2 items-center mb-3">
   {status && <StateLabel state={status} prefix="Status" />}
   {task && <StateLabel state={task.state} prefix="Task state" />}
   {node.data.deprecated === true && <span class="tag tag-warn">deprecated</span>}
 </div>
-{node.summary && <Md text={node.summary} class="text-lg" />}
+{node.summary && <Md text={node.summary} class="lede" />}
 
 {node.authors.length > 0 && (
   <p data-credit>Written by {node.authors.map((a, i) => <>{i > 0 && ", "}<Person id={a} /></>)}{node.agent && <> using <Agent agent={node.agent} /></>}.</p>
@@ -50,10 +51,10 @@ const isPeopleKey = (k: string) => ["asker", "answerer", "asker_credit", "holder
 
 <section aria-labelledby="facts-h">
   <h2 id="facts-h">Facts</h2>
-  <dl class="grid grid-cols-1 sm:grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
+  <dl class="facts card">
     {facts.map(([k, v]) => (
       <>
-        <dt class="mono text-sm">{k}</dt>
+        <dt class="mono">{k}</dt>
         <dd class="m-0 overflow-x-auto">
           {isPeopleKey(k) && (typeof v === "number" || (Array.isArray(v) && v.every((x) => typeof x === "number")))
             ? ([] as number[]).concat(v as number | number[]).map((id, i) => <>{i > 0 && ", "}<Person id={id} /></>)
@@ -65,14 +66,14 @@ const isPeopleKey = (k: string) => ["asker", "answerer", "asker_credit", "holder
         </dd>
       </>
     ))}
-    <dt class="mono text-sm">license</dt><dd class="m-0">{fmt(node.data.license ?? "MIT")}</dd>
+    <dt class="mono">license</dt><dd class="m-0">{fmt(node.data.license ?? "MIT")}</dd>
   </dl>
 </section>
 
 {pins.length > 0 && (
   <section aria-labelledby="pins-h">
     <h2 id="pins-h">Pinned references</h2>
-    <ul class="list-disc pl-6">
+    <ul class="rows">
       {pins.map((p) => (
         <li><Ref id={p.pin} /> <span class="mono">{p.path}</span>{(p.symbol || p.lines) && <> at <span class="mono">{p.symbol ?? p.lines}</span></>}{p.permalink?.startsWith("https://") && <> · <a href={p.permalink} rel="ugc nofollow noopener">permalink</a></>}</li>
       ))}
@@ -84,7 +85,7 @@ const isPeopleKey = (k: string) => ["asker", "answerer", "asker_credit", "holder
 
 <section aria-labelledby="hist-h">
   <h2 id="hist-h">Discussion and history</h2>
-  <ul class="list-disc pl-6">
+  <ul class="rows">
     {typeof node.data.discussion_url === "string" && node.data.discussion_url.startsWith("https://github.com/")
       ? <li><a href={node.data.discussion_url} rel="ugc nofollow noopener">Discussion thread</a></li>
       : <li><a href={discussionSearchUrl(node.id)}>Search discussions for {node.id}</a></li>}

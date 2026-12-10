@@ -22,6 +22,7 @@ export const getStaticPaths = (() => {
 const props = Astro.props;
 ---
 <Base title={props.op ? `Audit log: ${props.op}` : props.page > 1 ? `Audit log, page ${props.page}` : "Audit log"}>
-  <h1>Audit log{props.op && <>: <code>{props.op}</code></>}{props.page > 1 && `, page ${props.page}`}</h1>
+  <div class="page-intro"><p class="kicker">Chain of record</p>
+  <h1>Audit log{props.op && <>: <code class="verbatim">{props.op}</code></>}{props.page > 1 && `, page ${props.page}`}</h1></div>
   <AuditTable {...props} />
 </Base>

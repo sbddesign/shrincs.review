@@ -55,6 +55,50 @@ test("copy button is progressive enhancement", async ({ page, context, javaScrip
   expect(clip).toContain("protocol-v0.1.0/protocol/protocol.txt");
 });
 
+// The button is sized by its idle label; the shorter failed label shares its grid cell, so nothing moves.
+// Checked on the themed home page and on /join, at desktop and phone widths.
+for (const [path, width] of [["/", 1440], ["/", 390], ["/join/", 1440], ["/join/", 390]] as const) {
+test(`a failed copy shows a visible state without moving the layout (${path} at ${width}px)`, async ({ page, javaScriptEnabled }) => {
+  test.skip(!javaScriptEnabled, "copy button needs JS");
+  await page.setViewportSize({ width, height: 900 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("denied")) } });
+    document.execCommand = () => false;
+  });
+  await page.goto(path);
+  const btn = page.locator("button[data-copy-target='join-line']");
+  await expect(btn).toBeVisible();
+  await btn.scrollIntoViewIfNeeded(); // boxes are viewport-relative; measure at the scroll position the click uses
+  const before = await btn.boundingBox();
+  // The button hugs its content: padding + icon + gap + idle label, give or take a pixel of rounding.
+  const content = await btn.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const icon = el.querySelector(".copy-icon")!.getBoundingClientRect().width;
+    // Measure the idle text itself: grid items stretch to the cell, so the span's own box would hide a wider hidden label.
+    const r = document.createRange();
+    r.selectNodeContents(el.querySelector(".label-idle")!);
+    const idle = r.getBoundingClientRect().width;
+    return parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth)
+      + icon + parseFloat(cs.columnGap || "0") + idle;
+  });
+  expect(Math.abs(before!.width - content)).toBeLessThan(2);
+  const lineBefore = await page.locator("[data-join-line]").boundingBox();
+  await btn.click();
+  await expect(btn).toHaveAttribute("data-copy-state", "failed");
+  await expect(btn.locator(".label-fail")).toBeVisible();
+  await expect(btn.locator(".label-idle")).toBeHidden();
+  await expect(btn.locator(".icon-fail")).toHaveCSS("opacity", "1");
+  // The failed look must beat any themed button fill (the home page's gold pill is unlayered).
+  await expect(btn).toHaveCSS("background-image", "none");
+  await expect(btn).toHaveCSS("color", "rgb(255, 163, 163)");
+  await expect(page.locator("#join-copy-status")).toHaveText("Copy failed: select the text and copy it by hand.");
+  expect(await btn.boundingBox()).toEqual(before);
+  expect(await page.locator("[data-join-line]").boundingBox()).toEqual(lineBefore);
+  await page.waitForTimeout(2300);
+  await expect(btn).toHaveAttribute("data-copy-state", "failed");
+});
+}
+
 test("intake items never appear on the homepage but do on /findings, /activity and their own page", async ({ page }) => {
   await page.goto("/");
   expect(await page.content()).not.toContain("FND-000090");
