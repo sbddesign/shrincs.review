@@ -1,0 +1,188 @@
+/* "Spirit" landing direction: many people, one shared light. Night indigo, warm gold, soft violet.
+   Plain CSS (unlayered) so it wins over the shared base styles on this page only. System fonts only (font-src 'self'). */
+
+.theme-spirit {
+  --sp-night: #0c0a22;
+  --sp-deep: #15123a;
+  --sp-violet: #2a2268;
+  --sp-gold: #ffd779;
+  --sp-gold-2: #f2a93b;
+  --sp-text: #f4f1ff;
+  --sp-soft: #cdc6ee;
+  --sp-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  background: var(--sp-night);
+  color: var(--sp-text);
+}
+.theme-spirit a { color: var(--sp-gold); }
+.theme-spirit a:hover { color: #fff0c4; }
+.theme-spirit :focus-visible { outline-color: var(--sp-gold); }
+.theme-spirit .muted { color: var(--sp-soft); }
+
+/* Smooth in-page jumps ("What is this?", "Back to your deployment order"). */
+html:has(body.theme-spirit) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html:has(body.theme-spirit) { scroll-behavior: auto; } }
+
+/* Shared chrome, recolored. */
+.theme-spirit > header { background: rgba(12, 10, 34, 0.85); border-color: rgba(255, 215, 121, 0.18); }
+/* Decorative shadow under the header, lying over the 3D scene so the bar reads as floating above it. */
+.theme-spirit > header::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 84px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(6, 5, 20, 0.72), rgba(6, 5, 20, 0.28) 45%, rgba(6, 5, 20, 0)); }
+.theme-spirit > header a.text-ink { color: var(--sp-text); }
+.theme-spirit > header nav a { color: var(--sp-soft); text-decoration: none; }
+.theme-spirit > header nav a[aria-current="page"], .theme-spirit > header nav a:hover { color: var(--sp-gold); }
+.theme-spirit .nav-menu > summary { color: var(--sp-text); border-color: rgba(205, 198, 238, 0.4); }
+.theme-spirit .nav-menu[open] > summary { border-color: var(--sp-gold); color: var(--sp-gold); }
+.theme-spirit .nav-menu-panel { background: rgba(12, 10, 34, 0.97); border-color: rgba(255, 215, 121, 0.18); box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5); }
+.theme-spirit .nav-menu-panel a { color: var(--sp-soft); border-color: rgba(201, 179, 255, 0.12); }
+.theme-spirit .nav-menu-panel a[aria-current="page"], .theme-spirit .nav-menu-panel a:hover { color: var(--sp-gold); }
+.theme-spirit > footer { background: #08071a; border-color: rgba(255, 215, 121, 0.15); }
+
+/* Hero: full-bleed art with the message over it. */
+/* The hero tucks up under the header (its top is hidden behind the bar, as if the scene continues above).
+   --sp-tuck is the header height; the art is capped by viewport height so the CTA clears the fold on laptops. */
+.sp-hero { position: relative; overflow: hidden; --sp-tuck: calc(var(--hdr-h) + 1px); margin-top: calc(-1 * var(--sp-tuck)); }
+.sp-art { position: relative; width: 100%; aspect-ratio: 3 / 2; max-height: min(560px, calc(48vh + var(--sp-tuck))); overflow: hidden; background: var(--sp-night); display: flex; justify-content: center; }
+.sp-art-glow { position: absolute; left: 50%; top: 51%; height: 52%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 120, 0.42) 0%, rgba(255, 170, 60, 0.16) 38%, rgba(255, 170, 60, 0) 68%);
+  mix-blend-mode: screen; pointer-events: none; animation: sp-pulse 5.5s ease-in-out infinite; }
+.sp-art::after { content: ""; position: absolute; inset: auto 0 0 0; height: 28%;
+  background: linear-gradient(to bottom, rgba(12, 10, 34, 0) 0%, var(--sp-night) 100%); }
+@keyframes sp-drift { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.035) translateY(-0.6%); } }
+@keyframes sp-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .sp-art-glow { animation: none; }
+}
+/* 3D hero (src/hero3d/loader.js). Only the warm glow shows while the scene loads; the canvas then fades
+   in and the glow fades back. The still (no WebGL / no JS) is an inline SVG drawing of the same scene. */
+.sp-canvas, .sp-still { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  -webkit-mask-image: radial-gradient(ellipse 64% 78% at 50% 36%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 64% 78% at 50% 36%, #000 62%, transparent 100%); }
+/* the still is a 3:2 frame of the scene; center it at its own shape rather than cropping it */
+.sp-still { width: auto; max-width: 100%; aspect-ratio: 3 / 2; margin: 0 auto; }
+.sp-canvas { opacity: 0; transition: opacity 1.2s ease; }
+.sp-art.is-3d .sp-canvas { opacity: 1; }
+/* Without JavaScript the drawing simply shows. With it, the drawing waits for the loader to ask for it
+   (no WebGL, or the scene failed); older browsers without the scripting query show it under the canvas. */
+@media (scripting: enabled) {
+  .sp-still-svg { opacity: 0; transition: opacity 1.2s ease; }
+  .sp-art.is-still .sp-still-svg { opacity: 1; }
+}
+.sp-art.is-3d .sp-still-svg { opacity: 0; }
+.sp-art-glow { transition: opacity 1.4s ease; }
+.sp-art.is-3d .sp-art-glow, .sp-art.is-still .sp-art-glow { opacity: 0; animation: none; }
+.sp-hero-text { position: relative; z-index: 1; margin-top: -4.25rem; padding-bottom: 2rem; text-align: center; }
+.sp-kicker { font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sp-gold); margin: 0; font-weight: 600; }
+.sp-hero h1 { font-family: var(--sp-serif); font-weight: 500; font-size: clamp(2.1rem, 5.4vw, 4.2rem); line-height: 1.04; margin: 0.2rem 0 0.7rem;
+  color: #fffaf0; text-shadow: 0 0 28px rgba(255, 199, 90, 0.35); }
+.sp-btn { display: inline-block; padding: 0.8rem 1.6rem; font-weight: 700; text-decoration: none;
+  color: #2a1600 !important; background: radial-gradient(circle at 50% 30%, #fff2c7, var(--sp-gold) 45%, var(--sp-gold-2));
+  box-shadow: 0 0 0 1px rgba(255, 233, 170, 0.6), 0 0 30px rgba(255, 196, 80, 0.45); }
+.sp-btn:hover { box-shadow: 0 0 0 1px #fff3cc, 0 0 44px rgba(255, 196, 80, 0.7); }
+.sp-ghost { display: inline-block; padding: 0.8rem 1.4rem; text-decoration: none; color: var(--sp-text) !important;
+  border: 1px solid rgba(205, 198, 238, 0.45); }
+.sp-ghost:hover { border-color: var(--sp-gold); }
+
+/* Body. */
+.theme-spirit h2 { font-family: var(--sp-serif); font-weight: 500; font-size: clamp(1.6rem, 3vw, 2.2rem); color: #fffaf0; margin: 3.5rem 0 1rem; }
+.theme-spirit h3 { color: var(--sp-gold); font-weight: 600; margin: 0.4rem 0; }
+
+/* Join box (shared component), recolored as the gathering point. */
+/* Shape, fill and HUD brackets come from the war-room rules in global.css (clipped corners, square controls), as on /join. */
+.theme-spirit .join-box { border: 1px solid rgba(255, 215, 121, 0.55); padding: 1.8rem 1.6rem; }
+.theme-spirit .join-box h2 { margin-top: 0; text-align: center; }
+.theme-spirit .join-box > p { text-align: center; color: var(--sp-soft); }
+.theme-spirit .join-box [data-join-line] { background: rgba(8, 7, 26, 0.85) !important; color: #fff3cf; border-color: rgba(255, 215, 121, 0.4) !important;
+  padding: 1rem 1.1rem; text-align: left; font-size: 0.95rem; }
+.theme-spirit .join-box .flex { justify-content: center; }
+.theme-spirit .join-box .btn { border: 0; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.4rem; color: #2a1600;
+  background: radial-gradient(circle at 50% 30%, #fff2c7, var(--sp-gold) 45%, var(--sp-gold-2)); box-shadow: 0 0 22px rgba(255, 196, 80, 0.45); }
+.theme-spirit .join-box .mono { color: var(--sp-soft); }
+
+/* Simple home: the hero holds only the headline, one instruction, the join line with its two actions and one reassurance. */
+.wr-instruct { max-width: 40rem; margin: 0 auto; text-wrap: balance; font-size: clamp(1rem, 1.5vw, 1.2rem); line-height: 1.5; color: var(--sp-text); }
+.theme-spirit .join-compact { max-width: 50rem; margin: 1.25rem auto 0; padding: 1.1rem 1.25rem 1rem; }
+.theme-spirit .join-compact [data-join-line] { margin: 0; }
+.theme-spirit .join-compact > p:last-child { margin: 0.9rem 0 0; }
+.theme-spirit .join-compact .sp-ghost { padding: 0.6rem 1.3rem; line-height: 1.5; }
+.wr-reassure { margin: 0.9rem 0 0; color: var(--sp-soft); font-size: 0.95rem; }
+.wr-reassure span { color: var(--sp-gold); }
+
+/* Below the fold: four sections in one reading column (why, how it stays safe, what is happening, deploy),
+   with a lot of air between them. The story and the rules share one label/text row pattern. */
+.sp-body { --wr-gap: clamp(5rem, 11vw, 9rem); --wr-col: 46rem; padding-bottom: var(--wr-gap); }
+.sp-body > * { max-width: var(--wr-col); margin-inline: auto; }
+.sp-body > * + * { margin-top: var(--wr-gap); }
+.sp-body > * > h2:first-child { margin-top: 0; text-align: center; }
+.wr-what-is { padding-top: clamp(3rem, 7vw, 6rem); }
+.wr-intro { margin: 0 auto; text-align: center; font-size: clamp(1.05rem, 1.7vw, 1.25rem); line-height: 1.65; color: var(--sp-text); }
+
+.wr-story, .wr-rules dl { margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; }
+.wr-story > div, .wr-rules dl > div { display: grid; gap: 0.4rem 2rem; padding: 1.4rem 0; border-top: 1px solid rgba(201, 179, 255, 0.15); }
+.wr-story > div:last-child, .wr-rules dl > div:last-child { border-bottom: 1px solid rgba(201, 179, 255, 0.15); }
+@media (min-width: 700px) { .wr-story > div, .wr-rules dl > div { grid-template-columns: 12rem 1fr; } }
+.wr-story dt, .wr-rules dt { font-family: var(--font-hud); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--sp-gold); font-weight: 600; padding-top: 0.3rem; }
+.wr-story dd, .wr-rules dd { margin: 0; font-size: 1.05rem; line-height: 1.65; color: var(--sp-text); }
+.wr-rules dd { color: var(--sp-soft); }
+.wr-story strong, .wr-story em { color: var(--sp-gold); font-style: normal; font-weight: 600; }
+
+/* Situation report: three counters, then the two short findings lists. */
+.sp-now { --wr-col: 60rem; }
+.sp-now > p { text-align: center; }
+.sp-counters { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin-top: 1.5rem; }
+.sp-counters li { text-align: center; padding: 1.2rem 1rem; border-radius: 18px; background: rgba(42, 34, 104, 0.35); border: 1px solid rgba(201, 179, 255, 0.16); }
+.sp-n { font-family: var(--sp-serif); font-size: 2.6rem; line-height: 1; margin: 0 auto 0.5rem; width: 4.6rem; height: 4.6rem; display: grid; place-items: center;
+  border-radius: 50%; color: #fff6d6; background: radial-gradient(circle, rgba(255, 215, 121, 0.35), rgba(255, 215, 121, 0) 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 215, 121, 0.35); }
+.sp-label { font-weight: 600; margin: 0; color: var(--sp-text); }
+.sp-def { font-size: 0.78rem; color: #b6aee0; margin: 0.4rem 0 0; }
+
+@media (max-width: 640px) {
+  .sp-counters { gap: 0.75rem; }
+  .sp-counters li { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; align-items: center; text-align: left; padding: 0.9rem 1rem; }
+  .sp-counters .sp-n { grid-row: span 2; width: 3.6rem; height: 3.6rem; font-size: 2rem; margin: 0; }
+  .sp-counters .sp-def { margin-top: 0.25rem; }
+}
+
+.sp-lists { display: grid; gap: 2rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); margin-top: clamp(3rem, 6vw, 4.5rem); }
+.sp-lists h3 { margin: 0 0 0.6rem; }
+.sp-findings { list-style: none; padding: 0; margin: 0; }
+.sp-findings li { padding: 0.55rem 0; border-bottom: 1px solid rgba(201, 179, 255, 0.15); }
+.sp-empty { color: var(--sp-soft); font-style: italic; }
+.sp-note { font-size: 0.9rem; color: var(--sp-soft); margin: 0 0 0.4rem; }
+.wr-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.75rem; margin: 2rem 0 0; }
+
+/* The last word: the way back up to the join line, and the terms. */
+.wr-close { text-align: center; }
+.wr-close-cta { margin: 1.5rem 0 0; }
+.wr-terms { max-width: 36rem; margin: 1.5rem auto 0; color: var(--sp-soft); font-size: 0.95rem; line-height: 1.6; text-wrap: balance; }
+.wr-close .wr-more { margin-top: 1.25rem; }
+
+/* Below desktop the hero is at least one screen tall, so nothing from the next section shows above the fold;
+   the scene takes any spare height. */
+@media (max-width: 1023.98px) {
+  .sp-hero { min-height: 100svh; display: flex; flex-direction: column; }
+  .sp-art { flex: 1 1 0; min-height: 12rem; aspect-ratio: auto; max-height: none; }
+  .sp-hero-text { flex: none; }
+}
+
+/* Desktop: the hero fills exactly one screen (100svh, including the strip under the header). The scene takes
+   whatever height the copy leaves, so the CTA row is always the last thing above the fold. */
+@media (min-width: 1024px) {
+  .sp-hero { height: 100svh; min-height: 34rem; display: flex; flex-direction: column; }
+  .sp-art { flex: 1 1 0; min-height: 16rem; aspect-ratio: auto; max-height: none; }
+  .sp-hero-text { flex: none; padding-bottom: clamp(1.5rem, 5vh, 3.5rem); }
+}
+
+@media (max-width: 640px) {
+  .sp-hero-text { margin-top: -1.75rem; padding-bottom: 1.5rem; }
+  .wr-instruct { font-size: 0.98rem; }
+  .theme-spirit .join-compact { margin-top: 1rem; padding: 0.8rem 0.8rem 0.85rem; }
+  .theme-spirit .join-compact [data-join-line] { font-size: 0.8rem; padding: 0.7rem 0.8rem; line-height: 1.5; }
+  .theme-spirit .join-compact > p:last-child { margin-top: 0.75rem; gap: 0.6rem; }
+  .theme-spirit .join-compact .btn, .theme-spirit .join-compact .sp-ghost { padding: 0.55rem 1.1rem; }
+  .wr-reassure { margin-top: 0.7rem; font-size: 0.9rem; }
+  .sp-hero h1 br { display: none; }
+}
+
+/* Shared severity marker, lifted for the dark background (the base red is tuned for paper). */
+.theme-spirit .unverified { color: #ffa3a3; }

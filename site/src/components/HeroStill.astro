@@ -1,0 +1,55 @@
+---
+// Still drawing of the home hero map, shown when the 3D scene cannot run (no JavaScript, no WebGL,
+// or the scene failed). Plain inline SVG markup: no binary image, no style attributes (CSP style-src self).
+interface Props { alt: string }
+const { alt } = Astro.props;
+---
+<svg class="sp-still sp-still-svg" viewBox="0 0 1500 1000" role="img" aria-label={alt} xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="wr-sun"><stop offset="0" stop-color="#fff6dc"/><stop offset="0.35" stop-color="#ffc35a"/><stop offset="0.75" stop-color="#b8601f" stop-opacity="0.6"/><stop offset="1" stop-color="#b8601f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="wr-halo"><stop offset="0" stop-color="#ffbe5a" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffa03c" stop-opacity="0.12"/><stop offset="1" stop-color="#ffa03c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wr-hull" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a37a8"/><stop offset="1" stop-color="#21185a"/></linearGradient>
+    <path id="wr-cap" d="M0-47 5-35 8.5-21 10-6 15.5 5 15.5 21 11 29 10.5 40-10.5 40-11 29-15.5 21-15.5 5-10-6-8.5-21-5-35Z"/>
+    <path id="wr-ftr" d="M0-43 6-15 10-19 12-13 8-3 31 23 28 27 9 17 6 28-6 28-9 17-28 27-31 23-8-3-12-13-10-19-6-15Z"/>
+    <path id="wr-cv" d="M-6-43 6-43 12-37 17-25 17 29 12 40-12 40-17 29-17-25-12-37Z"/>
+    <path id="wr-brk" d="M-30-22v-8h8M22-30h8v8M30 22v8h-8M-22 30h-8v-8" fill="none" stroke="#ffcd78" stroke-width="2"/>
+    <path id="wr-unk" d="M0-9 9 0 0 9-9 0Z" fill="none" stroke="#ff4d5e" stroke-width="2.4"/>
+  </defs>
+  <ellipse cx="750" cy="470" rx="230" ry="97" fill="none" stroke="#8a5cff" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="10 8"/>
+  <ellipse cx="750" cy="470" rx="345" ry="145" fill="none" stroke="#8a5cff" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="10 8"/>
+  <ellipse cx="750" cy="470" rx="460" ry="193" fill="none" stroke="#8a5cff" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="10 8"/>
+  <ellipse cx="750" cy="470" rx="575" ry="242" fill="none" stroke="#8a5cff" stroke-opacity="0.42" stroke-width="1.5"/>
+  <path d="M940 470L1325 470M915 510L1248 591M845 539L1038 679M750 550L750 712M655 539L463 679M585 510L252 591M560 470L175 470M585 430L252 349M655 401L462 261M750 390L750 228M845 401L1038 261M915 430L1248 349" stroke="#a88cff" stroke-opacity="0.15" stroke-width="1.2"/>
+  <path d="M1325 470L1343 470M1323 491L1331 491M1316 512L1324 513M1305 533L1313 533M1290 553L1298 554M1271 572L1278 573M1248 591L1264 595M1221 609L1228 610M1190 625L1197 627M1157 641L1162 643M1120 655L1125 658M1080 668L1084 671M1038 679L1046 686M993 689L996 692M947 697L949 700M899 703L901 707M850 708L851 711M800 711L801 714M750 712L750 719M700 711L699 714M650 708L649 711M601 703L599 707M553 697L551 700M507 689L504 692M463 679L454 686M420 668L416 671M380 655L375 658M343 641L338 643M310 625L303 627M279 609L272 610M252 591L236 595M229 572L222 573M210 553L202 554M195 533L187 533M184 512L176 513M177 491L169 491M175 470L157 470M177 449L169 449M184 428L176 427M195 407L187 407M210 387L202 386M229 368L222 367M252 349L236 345M279 331L272 330M310 315L303 313M343 299L338 297M380 285L375 282M420 272L416 269M462 261L453 254M507 251L504 248M553 243L551 240M601 237L599 233M650 232L649 229M700 229L699 226M750 228L750 221M800 229L801 226M850 232L851 229M899 237L901 233M947 243L949 240M993 251L996 248M1038 261L1046 254M1080 272L1084 269M1120 285L1125 282M1157 299L1162 297M1190 315L1197 313M1221 331L1228 330M1248 349L1264 345M1271 368L1278 367M1290 387L1298 386M1305 407L1313 407M1316 428L1324 427M1323 449L1331 449" stroke="#a88cff" stroke-opacity="0.3" stroke-width="1.2"/>
+  <path d="M644 384L485 256A575 242 0 0 1 876 234L800 376A230 97 0 0 0 644 384Z" fill="#b9a2ff" fill-opacity="0.08"/>
+  <circle cx="750" cy="470" r="330" fill="url(#wr-halo)"/>
+  <path d="M110 330C260 250 420 300 560 420S660 470 640 470" fill="none" stroke="#8a5cff" stroke-opacity="0.7" stroke-width="2.5" stroke-dasharray="16 9" stroke-linecap="round"/>
+  <path d="M1390 340C1250 300 1080 330 930 420S860 470 860 470" fill="none" stroke="#ffc35a" stroke-opacity="0.7" stroke-width="2.5" stroke-dasharray="16 9" stroke-linecap="round"/>
+  <path d="M260 860C380 700 520 600 640 540" fill="none" stroke="#8a5cff" stroke-opacity="0.7" stroke-width="2.5" stroke-dasharray="16 9" stroke-linecap="round"/>
+  <path d="M1310 820C1160 690 990 610 870 540" fill="none" stroke="#8a5cff" stroke-opacity="0.7" stroke-width="2.5" stroke-dasharray="16 9" stroke-linecap="round"/>
+  <path d="M820 40C900 150 880 260 800 360" fill="none" stroke="#ffc35a" stroke-opacity="0.7" stroke-width="2.5" stroke-dasharray="16 9" stroke-linecap="round"/>
+  <circle cx="750" cy="470" r="150" fill="url(#wr-sun)"/>
+  <g fill="none" stroke="#ffd27a" stroke-opacity="0.55" stroke-width="1.4"><ellipse cx="750" cy="470" rx="118" ry="40" transform="rotate(10 750 470)"/><ellipse cx="750" cy="470" rx="118" ry="70" transform="rotate(-35 750 470)"/><ellipse cx="750" cy="470" rx="118" ry="100" transform="rotate(60 750 470)"/><ellipse cx="750" cy="470" rx="60" ry="118" transform="rotate(20 750 470)"/><ellipse cx="750" cy="470" rx="118" ry="25" transform="rotate(-70 750 470)"/><ellipse cx="750" cy="470" rx="95" ry="118" transform="rotate(80 750 470)"/><ellipse cx="750" cy="470" rx="118" ry="55" transform="rotate(140 750 470)"/><ellipse cx="750" cy="470" rx="118" ry="90" transform="rotate(100 750 470)"/></g>
+  <circle cx="750" cy="470" r="120" fill="none" stroke="#ffd27a" stroke-opacity="0.8" stroke-width="2"/>
+  <g fill="url(#wr-hull)" stroke="#ffc35a" stroke-width="2" stroke-linejoin="round">
+    <use href="#wr-cap" transform="translate(470 250) rotate(75) scale(1.25)"/>
+    <use href="#wr-cap" transform="translate(1060 290) rotate(115) scale(1.2)"/>
+    <use href="#wr-cv" transform="translate(330 560) rotate(170) scale(1.4)"/>
+    <use href="#wr-cap" transform="translate(1150 620) rotate(-110) scale(1.0)"/>
+    <use href="#wr-ftr" transform="translate(250 300) rotate(60) scale(0.55)"/>
+    <use href="#wr-ftr" transform="translate(285 330) rotate(60) scale(0.55)"/>
+    <use href="#wr-ftr" transform="translate(225 335) rotate(60) scale(0.55)"/>
+    <use href="#wr-ftr" transform="translate(560 640) rotate(40) scale(0.55)"/>
+    <use href="#wr-ftr" transform="translate(590 615) rotate(40) scale(0.55)"/>
+    <use href="#wr-ftr" transform="translate(540 610) rotate(40) scale(0.55)"/>
+    <use href="#wr-ftr" transform="translate(1190 370) rotate(-110) scale(0.55)"/>
+    <use href="#wr-ftr" transform="translate(1215 400) rotate(-110) scale(0.55)"/>
+    <use href="#wr-ftr" transform="translate(1220 345) rotate(-110) scale(0.55)"/>
+  </g>
+  <use href="#wr-brk" transform="translate(470 250) scale(2.1)"/>
+  <use href="#wr-brk" transform="translate(1060 290) scale(2.1)"/>
+  <use href="#wr-brk" transform="translate(330 560) scale(2.1)"/>
+  <use href="#wr-unk" transform="translate(150 470)"/>
+  <use href="#wr-unk" transform="translate(960 110)"/>
+  <use href="#wr-unk" transform="translate(1340 230)"/>
+</svg>

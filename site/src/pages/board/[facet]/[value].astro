@@ -14,6 +14,6 @@ const value = String(Astro.params.value);
 const rows = tasks.filter((t) => (facet === "kind" ? t.kind === value : t.track === value));
 ---
 <Base title={`Task board: ${facet} ${value}`}>
-  <h1>Task board: {facet} “{value}”</h1>
+  <h1>Task board: {facet} “<span class="verbatim">{value}</span>”</h1>
   <BoardView rows={rows} active={{ facet, value }} />
 </Base>

@@ -1,4 +1,5 @@
 ---
+import "../styles/pages-b.css";
 import type { SnapshotAuditEntry } from "@shrincs/checker";
 import SnapshotNote from "./SnapshotNote.astro";
 import Ref from "./Ref.astro";
@@ -10,17 +11,18 @@ const { entries, page, pageCount, base, total, op } = Astro.props;
 const href = (p: number) => (p === 1 ? base : `${base}page/${p}/`);
 const roots = snapshot.status.audit_root ?? [];
 ---
-<p class="max-w-3xl">Every state change the task API makes is an append-only, hash-chained entry: each entry's hash covers the previous
+<p class="lede">Every state change the task API makes is an append-only, hash-chained entry: each entry's hash covers the previous
   entry's hash, so any edit to history is detectable. The full log is also in the <a href="/data/">data export</a>.</p>
+<hr class="glow-rule" />
 <SnapshotNote />
 <nav aria-labelledby="audit-filter" class="facet card text-sm my-3">
   <h2 id="audit-filter" class="mt-0 text-base">Filter by operation</h2>
   <p class="m-0"><a href="/audit/" aria-current={!op ? "page" : undefined}>All operations</a>{auditOps.map((o) => <> · <a href={`/audit/op/${o}/`} aria-current={op === o ? "page" : undefined}>{o}</a></>)}</p>
 </nav>
-<p class="text-sm" data-audit-count><strong>{total}</strong> entr{total === 1 ? "y" : "ies"}{op && <> with operation <code>{op}</code></>}, newest first, {entries.length} on page {page} of {pageCount}.
+<p class="count-line" data-audit-count><strong>{total}</strong> entr{total === 1 ? "y" : "ies"}{op && <> with operation <code>{op}</code></>}, newest first, {entries.length} on page {page} of {pageCount}.
   Counts: audit entries contained in the API snapshot.</p>
 {entries.length === 0 ? <p class="muted">No audit entries.</p> : (
-  <div class="overflow-x-auto">
+  <div class="table-panel">
     <table>
       <thead><tr><th scope="col">Seq</th><th scope="col">Time (UTC)</th><th scope="col">Actor</th><th scope="col">Operation</th><th scope="col">Object</th><th scope="col">Change</th><th scope="col">Reason</th><th scope="col">Hash</th></tr></thead>
       <tbody>
@@ -53,7 +55,7 @@ const roots = snapshot.status.audit_root ?? [];
 <section aria-labelledby="roots-h">
   <h2 id="roots-h">Daily root hashes</h2>
   {roots.length === 0 ? <p class="muted">No daily roots in this snapshot.</p> : (
-    <table class="max-w-3xl"><thead><tr><th scope="col">Date</th><th scope="col">Root hash</th></tr></thead>
-      <tbody>{roots.map((r) => <tr><td>{r.date}</td><td class="mono text-xs">{r.hash}</td></tr>)}</tbody></table>
+    <div class="table-panel max-w-3xl"><table><thead><tr><th scope="col">Date</th><th scope="col">Root hash</th></tr></thead>
+      <tbody>{roots.map((r) => <tr><td>{r.date}</td><td class="mono text-xs">{r.hash}</td></tr>)}</tbody></table></div>
   )}
 </section>

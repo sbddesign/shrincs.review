@@ -4,6 +4,7 @@ import ActivityList from "../../components/ActivityList.astro";
 import { activity } from "../../lib/data.ts";
 ---
 <Base title="Activity">
-  <h1>Activity</h1>
+  <div class="page-intro"><p class="kicker">Activity log</p>
+  <h1>Activity</h1></div>
   <ActivityList items={activity} />
 </Base>

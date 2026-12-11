@@ -14,7 +14,7 @@ const value = decodeURIComponent(String(Astro.params.value));
 const rows = findings.filter((f) => FACETS[facet].match(f, value));
 ---
 <Base title={`Findings: ${FACETS[facet].label.toLowerCase()} ${value}`} scripts={["/js/filter.js"]}>
-  <h1>Findings with {FACETS[facet].label.toLowerCase()} “{value}”</h1>
+  <h1>Findings with {FACETS[facet].label.toLowerCase()} “<span class="verbatim">{value}</span>”</h1>
   <p><a href="/findings/">All findings</a></p>
   <FindingsList rows={rows} active={{ facet, value }} />
 </Base>

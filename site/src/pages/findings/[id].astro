@@ -27,10 +27,18 @@ const targetPins = (fm?.targets ?? []).flatMap((t) => ((nodeIndex.get(t)?.data.p
 const shares = fm?.co_finder_shares;
 const isHttps = (u: string) => u.startsWith("https://");
 const duplicates = Object.entries(o?.duplicate ?? {});
+// The kicker says what the record is by its derived state, so an unreviewed claim is never billed as a finding report.
+const KICKER: Record<FindingRow["state"], string> = {
+  intake: "Unreviewed claim", "intake-rejected": "Claim rejected at intake", "in-review": "Claim under review",
+  contested: "Contested claim", "escalated-review": "Claim under escalated review", "maintainer-decision": "Claim awaiting maintainer decision",
+  accepted: "Confirmed finding", refuted: "Refuted claim", duplicate: "Duplicate claim", withdrawn: "Withdrawn claim",
+  reopened: "Reopened claim", rescoped: "Rescoped claim", redacted: "Redacted record",
+};
 ---
 <Base title={`${f.verified ? "" : "[UNVERIFIED CLAIM] "}${f.id}: ${f.title}`} noindex={noindex}>
   <p class="text-sm"><a href="/findings/">Findings</a> / <span class="mono">{f.id}</span></p>
-  <h1><span class="mono">{f.id}</span>: {f.title}</h1>
+  <p class="kicker wr-kicker" data-finding-kicker>{KICKER[f.state] ?? "Finding record"}</p>
+  <h1><span class="mono verbatim">{f.id}</span>: <span class="verbatim">{f.title}</span></h1>
   <div class="flex flex-wrap gap-3 items-center mb-3" data-finding-labels>
     <StateLabel state={f.state} />
     <Severity claimed={f.claimed} verified={f.verified} />
@@ -68,7 +76,7 @@ const duplicates = Object.entries(o?.duplicate ?? {});
       <h2 id="targets-h">Targets and pinned references</h2>
       <ul class="list-disc pl-6">{(fm.targets ?? []).map((t) => <li><Ref id={t} withTitle /></li>)}</ul>
       {pins.length + targetPins.length > 0 && (
-        <table class="mt-2">
+        <div class="overflow-x-auto"><table class="mt-2">
           <caption>Pinned locations</caption>
           <thead><tr><th scope="col">Pin</th><th scope="col">Path</th><th scope="col">Lines or symbol</th><th scope="col">Blob</th><th scope="col">Permalink</th></tr></thead>
           <tbody>
@@ -82,7 +90,7 @@ const duplicates = Object.entries(o?.duplicate ?? {});
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </section>
   )}
@@ -158,7 +166,7 @@ const duplicates = Object.entries(o?.duplicate ?? {});
       <ol class="list-none p-0 space-y-3">
         {b.decisions.map((d) => (
           <li class="card" id={d.data.id}>
-            <h3 class="mt-0"><a href={`/node/${d.data.id}/`} class="mono">{d.data.id}</a>: {d.data.kind}, outcome <strong>{d.data.outcome}</strong></h3>
+            <h3 class="mt-0"><a href={`/node/${d.data.id}/`} class="mono verbatim">{d.data.id}</a>: {d.data.kind}, outcome <strong>{d.data.outcome}</strong></h3>
             <p class="m-0">By {(d.data.authors ?? []).map((a) => <Person id={a} />)}, {d.data.created}.{d.data.verified_severity && ` Verified severity set to ${d.data.verified_severity}.`}{d.data.review_round_new && ` New review round ${d.data.review_round_new}.`}</p>
             <p class="font-semibold m-0 mt-2">Reason</p><Md text={d.data.reason} />
             {d.data.dual_role_disclosure && <><p class="font-semibold m-0">Dual-role disclosure</p><Md text={d.data.dual_role_disclosure} /></>}

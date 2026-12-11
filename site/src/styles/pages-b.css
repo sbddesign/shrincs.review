@@ -1,0 +1,69 @@
+/* Spirit theme, second half of the pages (activity, audit, graveyard, leaderboards, leads, learn, node,
+   orchestrator, people, questions). Builds only on the shared tokens and helpers in global.css. */
+/* Pin Tailwind's layer order: this sheet can load before global.css, and a bare @layer here would otherwise
+   rank "components" below "base" (preflight) and strip padding site-wide. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Page intro: kicker, serif title, lede, gold hairline. */
+  .page-intro { margin: 1.5rem 0 0; }
+  .page-intro h1 { margin-top: 0.35rem; }
+  .page-intro .lede { margin-bottom: 0; }
+  .page-intro + .glow-rule { margin: 1.75rem 0 1.5rem; }
+  .crumb { font-size: 0.85rem; margin: 1.5rem 0 0; }
+  .crumb a { text-decoration-color: rgba(255, 215, 121, 0.35); }
+
+  /* Count line: the number glows gold, the definition stays muted. */
+  .count-line { font-size: 0.9rem; color: var(--color-muted); }
+  .count-line > strong:first-child { color: var(--color-gold); font-size: 1.15rem; font-family: var(--font-serif); margin-right: 0.15rem; }
+
+  /* Tables sit in a flat panel that scrolls sideways on small screens. */
+  .table-panel { border: 1px solid var(--color-line); border-radius: 14px; background: rgba(23, 19, 63, 0.6); overflow-x: auto; margin: 0.75rem 0 1rem; }
+  .table-panel table { margin: 0; }
+  .table-panel thead th { border-radius: 0; }
+  .table-panel tbody tr:last-child td { border-bottom: 0; }
+  .table-panel caption { padding: 0.6rem 0.8rem 0.3rem; }
+  .table-panel time, .nowrap { white-space: nowrap; }
+  .table-panel td.mono, .table-panel td .mono { white-space: nowrap; }
+
+  /* Fact lists (person, graph node): a glow card with gold-muted terms. */
+  .facts { display: grid; grid-template-columns: 1fr; gap: 0.15rem 1.5rem; }
+  @media (min-width: 640px) { .facts { grid-template-columns: max-content 1fr; } }
+  .facts dt { color: var(--color-muted); font-weight: 600; font-size: 0.9rem; padding-top: 0.45rem; }
+  .facts dd { margin: 0; padding: 0.35rem 0; border-bottom: 1px solid rgba(185, 163, 255, 0.12); }
+  @media (min-width: 640px) { .facts dt { border-bottom: 1px solid rgba(185, 163, 255, 0.12); padding: 0.4rem 0; } .facts dd { padding: 0.4rem 0; } }
+  .facts dt:last-of-type, .facts dd:last-of-type { border-bottom: 0; }
+
+  /* Lists of records: soft rows inside a panel instead of bullets. */
+  .rows { list-style: none; padding: 0; margin: 0.5rem 0 1rem; border: 1px solid var(--color-line); border-radius: 14px; background: rgba(23, 19, 63, 0.6); }
+  .rows > li { padding: 0.6rem 0.9rem; border-bottom: 1px solid rgba(185, 163, 255, 0.12); }
+  .rows > li:last-child { border-bottom: 0; }
+
+  /* Stacked glow cards (graveyard entries, orchestrator runs). */
+  .card-stack { list-style: none; padding: 0; display: grid; gap: 0.9rem; }
+  .card-stack > .card { scroll-margin-top: calc(var(--hdr-h) + 1.25rem); }
+  .card-meta { margin: 0 0 0.35rem; line-height: 1.9; }
+  .card-label { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-gold); font-weight: 600; margin: 0.8rem 0 0.2rem; }
+
+  /* Section headings get a little more air after the intro. */
+  .section-b > h2:first-child { margin-top: 2rem; }
+  .split-2 { display: grid; gap: 1rem; }
+  @media (min-width: 768px) { .split-2 { grid-template-columns: 1fr 1fr; } }
+
+  /* Spend meter on the orchestrator page. */
+  .spend meter { display: block; width: 100%; max-width: 28rem; height: 0.9rem; margin-top: 0.6rem; }
+
+  /* The explainer placeholder. */
+  .soon { max-width: 46rem; text-align: left; }
+  .soon .soon-badge { display: inline-block; border: 1px solid rgba(255, 215, 121, 0.55); color: var(--color-gold); border-radius: 999px; padding: 0.1rem 0.75rem; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+  .soon ul { margin: 0.5rem 0 0; padding-left: 1.25rem; list-style: disc; }
+  .soon-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+}
+
+@layer components {
+  .spend meter { appearance: none; -webkit-appearance: none; background: var(--color-deep); border: 1px solid var(--color-line); border-radius: 999px; overflow: hidden; }
+  .spend meter::-webkit-meter-bar { background: var(--color-deep); border: 0; border-radius: 999px; height: 0.9rem; }
+  .spend meter::-webkit-meter-optimum-value, .spend meter::-webkit-meter-suboptimum-value, .spend meter::-webkit-meter-even-less-good-value {
+    background: linear-gradient(90deg, var(--color-gold-2), var(--color-gold)); border-radius: 999px; }
+  .spend meter::-moz-meter-bar { background: linear-gradient(90deg, var(--color-gold-2), var(--color-gold)); border-radius: 999px; }
+}

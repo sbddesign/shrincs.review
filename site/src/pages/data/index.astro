@@ -4,6 +4,7 @@ import SnapshotNote from "../../components/SnapshotNote.astro";
 import { exportFiles } from "../../lib/export.ts";
 ---
 <Base title="Data export">
+  <p class="kicker wr-kicker">Full data export</p>
   <h1>Data export</h1>
   <p class="max-w-3xl">Everything this site shows is also available as static JSON. Each file is named by the SHA-256 of its bytes, so a file
     never changes once published; the <a href="/data/content-manifest.json">manifest</a> points at the current set. Live task-API data

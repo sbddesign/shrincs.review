@@ -9,6 +9,6 @@ export const getStaticPaths = (() =>
 const { node } = Astro.props as { node: NodeEntry };
 ---
 <Base title={`${node.id}: ${node.title}`}>
-  <p class="text-sm"><a href="/questions/">Questions</a> · graph node page: <a href={`/node/${node.id}/`}>/node/{node.id}/</a></p>
+  <p class="crumb"><a href="/questions/">← Questions</a> · graph node page: <a href={`/node/${node.id}/`}>/node/{node.id}/</a></p>
   <NodeView node={node} />
 </Base>

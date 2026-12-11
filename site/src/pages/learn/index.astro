@@ -1,10 +1,16 @@
 ---
 import Base from "../../layouts/Base.astro";
+import "../../styles/pages-b.css";
 ---
 <Base title="Explainer">
-  <h1>Explainer: coming later</h1>
-  <p class="max-w-3xl">The explainer is planned for a later phase. It will first teach hash-based signatures (one-time signatures, few-time
-    signatures, Merkle trees, stateful and stateless designs) and then walk through the SHRINCS specification section by section. Each module
-    is drafted as a swarm task, reviewed, and approved by an expert badge holder before it is published here.</p>
-  <p>Until then, see the <a href="/baseline/">pinned baseline</a> and the <a href="/findings/">findings</a>.</p>
+  <div class="page-intro"><p class="kicker">Field manual</p>
+  <h1>Explainer: coming later</h1></div>
+  <hr class="glow-rule" />
+  <section class="card soon" aria-label="What the explainer will cover">
+    <p class="soon-badge m-0">Planned</p>
+    <p>The explainer is planned for a later phase. It will first teach hash-based signatures (one-time signatures, few-time
+      signatures, Merkle trees, stateful and stateless designs) and then walk through the SHRINCS specification section by section. Each module
+      is drafted as a swarm task, reviewed, and approved by an expert badge holder before it is published here.</p>
+    <p class="m-0">Until then, see the <a href="/baseline/">pinned baseline</a> and the <a href="/findings/">findings</a>.</p>
+  </section>
 </Base>

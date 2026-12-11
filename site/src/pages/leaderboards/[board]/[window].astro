@@ -10,6 +10,8 @@ const board = Astro.params.board as TrackKey | "overall" | "reviewers";
 const window = Astro.params.window as WindowKey;
 ---
 <Base title={`Leaderboard: ${board}, ${WINDOWS[window].label}`}>
-  <h1>Leaderboards</h1>
+  <div class="page-intro"><p class="kicker">Service record</p>
+  <h1>Leaderboards</h1></div>
+  <hr class="glow-rule" />
   <Leaderboard board={board} window={window} />
 </Base>
